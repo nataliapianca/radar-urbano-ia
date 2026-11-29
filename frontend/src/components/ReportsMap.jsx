@@ -3,7 +3,12 @@ import 'leaflet/dist/leaflet.css'
 import { useEffect, useRef } from 'react'
 import { useNavigate } from 'react-router'
 import { studyRegion, tileLayer } from '../config/region'
-import { formatCoordinates, reportTitle } from '../utils/formatters'
+import {
+  analysisLabels,
+  analysisState,
+  formatCoordinates,
+  reportTitle,
+} from '../utils/formatters'
 
 // Mesmas cores sólidas das prioridades no CSS (--prio-*-solid).
 const priorityColors = {
@@ -25,7 +30,7 @@ function popupContent(report, onOpen) {
   priority.className = 'map-popup-priority'
   priority.textContent = report.analysis
     ? 'Prioridade ' + report.analysis.priority.toLowerCase()
-    : 'Sem análise'
+    : analysisLabels[analysisState(report)]
   const link = document.createElement('a')
   link.href = '/relatos/' + report.id
   link.textContent = 'Ver relato'

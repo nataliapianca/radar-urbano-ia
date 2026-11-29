@@ -667,6 +667,41 @@
   font-weight: 600;
   color: var(--muted);
 }
+.report-category.late {
+  color: var(--prio-medium);
+}
+.analysis-pending {
+  display: flex;
+  align-items: flex-start;
+  gap: 14px;
+  padding: 18px;
+  border-radius: 9px;
+  background: #ffffff12;
+}
+.analysis-pending p {
+  margin-top: 4px;
+  font-size: var(--text-small);
+}
+.analysis-spinner {
+  width: 22px;
+  height: 22px;
+  margin-top: 2px;
+  flex-shrink: 0;
+  border: 3px solid #ffffff33;
+  border-top-color: var(--accent);
+  border-radius: 50%;
+  animation: spin 0.9s linear infinite;
+}
+@keyframes spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .analysis-spinner {
+    animation-duration: 3s;
+  }
+}
 .report-card h2 {
   font-size: var(--text-card-title);
   line-height: 1.4;
@@ -1160,8 +1195,20 @@
   .statistic-card {
     padding: 19px;
   }
-  .statistic-card }
+}
 @media (max-width: 760px) {
+  /* No celular, o menu já leva ao registro: o botão do cabeçalho da lista sai. */
+  .page-actions {
+    display: none;
+  }
+  .text-link,
+  .text-button,
+  .back-link {
+    min-height: 40px;
+  }
+  .address-search-button {
+    width: 100%;
+  }
   .container,
   .header-inner {
     width: calc(100% - 36px);
@@ -1246,6 +1293,21 @@
   }
 }
 @media (max-width: 480px) {
+  .filter-card {
+    grid-template-columns: 1fr 1fr;
+  }
+  .filter-card > div:last-child {
+    grid-column: 1 / -1;
+  }
+  .statistic-card {
+    padding: 16px 18px;
+  }
+  .statistic-card strong {
+    margin-bottom: 0;
+  }
+  .statistic-card div > span {
+    display: none;
+  }
   .brand {
     font-size: var(--text-brand);
     gap: 9px;
@@ -1285,10 +1347,7 @@
   .coordinates-panel {
     padding-inline: 10px;
   }
-    .filter-card {
-    grid-template-columns: 1fr;
-  }
-  .reports-grid {
+    .reports-grid {
     grid-template-columns: 1fr;
     gap: 17px;
   }

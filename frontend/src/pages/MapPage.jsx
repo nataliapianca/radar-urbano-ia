@@ -10,10 +10,12 @@ import { studyRegion } from '../config/region'
 import { useDocumentTitle } from '../hooks/useDocumentTitle'
 import { useReports } from '../hooks/useReports'
 import {
+  analysisLabels,
+  analysisState,
   countLabel,
   displayId,
-  formatCoordinates,
   reportTitle,
+  shortAddress,
 } from '../utils/formatters'
 
 const priorityStyles = { Alta: 'high', Média: 'medium', Baixa: 'low' }
@@ -113,8 +115,11 @@ export default function MapPage() {
                   >
                     <span>{displayId(report)}</span>
                     <strong>{reportTitle(report)}</strong>
-                    <small>{formatCoordinates(report.location)}</small>
-                    <PriorityBadge priority={report.analysis?.priority} />
+                    <small>{shortAddress(report.location)}</small>
+                    <PriorityBadge
+                      priority={report.analysis?.priority}
+                      pendingLabel={analysisLabels[analysisState(report)]}
+                    />
                     <div className="map-report-actions">
                       <button
                         type="button"

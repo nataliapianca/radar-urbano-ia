@@ -1,3 +1,19 @@
+// A IA costuma classificar em segundos; depois desse prazo sem resultado,
+// a análise é tratada como não concluída (o backend não informa a falha).
+const ANALYSIS_TIMEOUT_MS = 45000
+
+// 'done' (classificado), 'pending' (em análise) ou 'late' (não concluída).
+export function analysisState(report) {
+  if (report.analysis) return 'done'
+  const age = Date.now() - new Date(report.createdAt).getTime()
+  return age > ANALYSIS_TIMEOUT_MS ? 'late' : 'pending'
+}
+
+export const analysisLabels = {
+  pending: 'Em análise',
+  late: 'Análise não concluída',
+}
+
 export function countLabel(count, singular, plural) {
   return count + ' ' + (count === 1 ? singular : plural)
 }

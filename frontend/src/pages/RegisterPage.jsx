@@ -214,7 +214,7 @@ export default function RegisterPage() {
                   onKeyDown={searchOnEnter}
                   aria-invalid={Boolean(errors.address || addressError)}
                   aria-describedby="endereco-ajuda"
-                  placeholder="Rua, número, bairro, cidade e estado"
+                  placeholder="Rua, número, bairro e cidade"
                   maxLength={300}
                 />
                 <FieldMessage

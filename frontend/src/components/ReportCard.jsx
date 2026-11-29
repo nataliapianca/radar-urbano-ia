@@ -1,6 +1,8 @@
 import { Link } from 'react-router'
 import { categoryIcons } from '../data/categories'
 import {
+  analysisLabels,
+  analysisState,
   formatDate,
   formatRelative,
   reportTitle,
@@ -13,6 +15,7 @@ const priorityStyles = { Alta: 'high', Média: 'medium', Baixa: 'low' }
 // O card inteiro leva ao detalhe; a faixa lateral mostra a prioridade.
 export default function ReportCard({ report }) {
   const { analysis } = report
+  const state = analysisState(report)
   return (
     <Link
       to={'/relatos/' + report.id}
@@ -20,11 +23,20 @@ export default function ReportCard({ report }) {
         'card report-card ' + (priorityStyles[analysis?.priority] || 'pending')
       }
     >
-      <p className="report-category">
-        <Icon name={categoryIcons[analysis?.category] || 'list'} size={16} />
+      <p className={'report-category ' + state}>
+        <Icon
+          name={
+            analysis
+              ? categoryIcons[analysis.category] || 'list'
+              : state === 'late'
+                ? 'info'
+                : 'clock'
+          }
+          size={16}
+        />
         {analysis
           ? analysis.category + ' · prioridade ' + analysis.priority.toLowerCase()
-          : 'Aguardando análise'}
+          : analysisLabels[state]}
       </p>
       <h2>{reportTitle(report)}</h2>
       <p className="report-location">

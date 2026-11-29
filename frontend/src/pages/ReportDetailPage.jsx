@@ -8,6 +8,8 @@ import ReportsMap from '../components/ReportsMap'
 import { useDocumentTitle } from '../hooks/useDocumentTitle'
 import { useReports } from '../hooks/useReports'
 import {
+  analysisLabels,
+  analysisState,
   displayId,
   formatCoordinates,
   formatDate,
@@ -71,7 +73,7 @@ export default function ReportDetailPage() {
           <Icon name="check" size={21} />
           <div>
             <strong>Relato enviado.</strong>
-            <p>Ele foi registrado e aguarda a análise.</p>
+            <p>A análise automática costuma levar poucos segundos.</p>
           </div>
         </div>
       )}
@@ -139,7 +141,7 @@ export default function ReportDetailPage() {
               <p>
                 {report.analysis
                   ? 'Classificação registrada para este relato.'
-                  : 'Situação: ' + report.status + '.'}
+                  : analysisLabels[analysisState(report)] + '.'}
               </p>
             </div>
           </div>
@@ -185,11 +187,24 @@ export default function ReportDetailPage() {
               )}
             </>
           ) : (
-            <EmptyState
-              icon="sparkles"
-              title="Análise ainda não disponível"
-              description="Categoria, prioridade, risco e setor sugerido aparecerão aqui quando o relato for classificado."
-            />
+            analysisState(report) === 'late' ? (
+              <EmptyState
+                icon="info"
+                title="A análise automática não foi concluída"
+                description="Seu relato foi registrado normalmente e continua disponível para a equipe. A classificação aparecerá aqui quando for feita."
+              />
+            ) : (
+              <div className="analysis-pending" role="status">
+                <span className="analysis-spinner" aria-hidden="true" />
+                <div>
+                  <strong>Analisando o relato…</strong>
+                  <p>
+                    A categoria, a prioridade, o risco e o setor sugerido
+                    aparecem aqui em instantes.
+                  </p>
+                </div>
+              </div>
+            )
           )}
         </section>
       </div>
