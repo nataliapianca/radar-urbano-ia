@@ -7,6 +7,9 @@ import { useDocumentTitle } from '../hooks/useDocumentTitle'
 import { useReports } from '../hooks/useReports'
 import { searchAddress } from '../services/api'
 
+// O botão "Usar exemplo" só aparece com VITE_MODO_DEMO=true (apresentação e testes).
+const demoMode = import.meta.env.VITE_MODO_DEMO === 'true'
+
 const initialForm = {
   description: '',
   address: '',
@@ -25,13 +28,14 @@ const exampleLocation = {
   atribuicao: null,
 }
 
-function FieldMessage({ id, error, hint }) {
+// Mostra a mensagem de erro do campo; sem erro, o elemento fica vazio e oculto.
+function FieldMessage({ id, error }) {
   return (
     <p
       id={id}
       className={error ? 'field-message error-message' : 'field-message'}
     >
-      {error || hint}
+      {error}
     </p>
   )
 }
@@ -144,21 +148,11 @@ export default function RegisterPage() {
   return (
     <>
       <PageHeader
-        eyebrow="PARTICIPAÇÃO CIDADÃ"
         title="Relate um problema urbano"
         description="Um buraco na rua, uma luz apagada, um espaço que precisa de cuidado. Seu olhar ajuda a entender o que acontece na cidade."
       />
       <div className="registration-layout">
-        <section className="card form-card" aria-labelledby="form-title">
-          <div className="section-heading">
-            <span className="section-icon">
-              <Icon name="plus" size={22} />
-            </span>
-            <div>
-              <h2 id="form-title">Novo relato</h2>
-              <p>Conte o que você encontrou e onde aconteceu.</p>
-            </div>
-          </div>
+        <section className="card form-card" aria-label="Novo relato">
           <form noValidate onSubmit={submit}>
             {(Object.keys(errors).length > 0 || submitError) && (
               <p className="form-alert" role="alert">
@@ -167,16 +161,21 @@ export default function RegisterPage() {
             )}
             <div className="form-field">
               <div className="field-label-row">
-                <label htmlFor="descricao">
+                <label htmlFor="descricao" className="step-label">
+                  <span className="step-number" aria-hidden="true">
+                    1
+                  </span>
                   O que está acontecendo? <span aria-hidden="true">*</span>
                 </label>
-                <button
-                  type="button"
-                  className="text-button"
-                  onClick={fillExample}
-                >
-                  Usar exemplo
-                </button>
+                {demoMode && (
+                  <button
+                    type="button"
+                    className="text-button"
+                    onClick={fillExample}
+                  >
+                    Usar exemplo
+                  </button>
+                )}
               </div>
               <textarea
                 id="descricao"
@@ -193,22 +192,19 @@ export default function RegisterPage() {
               <FieldMessage
                 id="descricao-ajuda"
                 error={errors.description}
-                hint="Uma descrição clara facilita a compreensão do problema."
               />
             </div>
             <div className="coordinates-panel">
-              <p className="coordinates-title">
-                <Icon name="map" size={18} />
-                Onde está o problema? <span aria-hidden="true">*</span>
-              </p>
-              <p className="field-message">
-                Informe o endereço completo. Vamos buscar opções para você
-                escolher a correta.
-              </p>
               <div className="form-field address-search-field">
-                <label htmlFor="endereco">
-                  Endereço do problema <span aria-hidden="true">*</span>
+                <label htmlFor="endereco" className="step-label">
+                  <span className="step-number" aria-hidden="true">
+                    2
+                  </span>
+                  Onde está o problema? <span aria-hidden="true">*</span>
                 </label>
+                <p className="field-intro">
+                  Informe o endereço completo e escolha a opção correta.
+                </p>
                 <input
                   id="endereco"
                   name="address"
@@ -224,7 +220,6 @@ export default function RegisterPage() {
                 <FieldMessage
                   id="endereco-ajuda"
                   error={errors.address || addressError}
-                  hint="Pressione Enter ou clique em Buscar endereço para ver as opções."
                 />
                 <button
                   className="button secondary address-search-button"
@@ -296,8 +291,7 @@ export default function RegisterPage() {
           </form>
         </section>
         <aside className="registration-aside">
-          <section className="card guide-card">
-            <p className="eyebrow">DO RELATO À INFORMAÇÃO</p>
+          <section className="card guide-card feature-card">
             <h2>Uma cidade melhor começa com participação.</h2>
             <ol className="guide-steps">
               <li>

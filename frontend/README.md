@@ -51,6 +51,10 @@ Quando o relato ainda não foi classificado, `classificacao` é `null` e `analys
 
 O endereço é lido da variável `VITE_API_URL` (padrão `http://127.0.0.1:8000`). Para mudar, copie `.env.example` para `.env` e edite o valor. O backend libera por padrão o CORS de `http://localhost:5173` e `http://127.0.0.1:5173`.
 
+
+### Modo de demonstração
+
+O botão **Usar exemplo** do formulário só aparece com `VITE_MODO_DEMO=true` no arquivo `.env` (copie de `.env.example`). Use na apresentação e nos testes; na versão publicada, deixe `false`. Depois de mudar o `.env`, reinicie o `npm run dev`.
 ## Execução
 
 É preciso executar o backend e o frontend, cada um em um terminal.
@@ -78,7 +82,7 @@ Outros scripts: `npm.cmd run lint` e `npm.cmd run build`.
 
 Use o menu para navegar:
 
-- **Registrar relato** (`/`): formulário com a descrição (10 a 5000 caracteres) e o endereço do problema. O botão **Buscar endereço** (ou Enter no campo) consulta o endereço e mostra até três opções; é preciso escolher uma antes de enviar. O botão **Usar exemplo** preenche um relato de teste com local já confirmado. Após o envio, abre o detalhe do relato criado.
+- **Registrar relato** (`/`): formulário com a descrição (10 a 5000 caracteres) e o endereço do problema. O botão **Buscar endereço** (ou Enter no campo) consulta o endereço e mostra até três opções; é preciso escolher uma antes de enviar. Com `VITE_MODO_DEMO=true`, aparece o botão **Usar exemplo**, que preenche um relato de teste com local já confirmado. Após o envio, abre o detalhe do relato criado.
 - **Ocorrências** (`/relatos`): lista dos relatos com busca por descrição, endereço ou identificação, filtros por categoria e prioridade e ordenação (mais recentes, maior prioridade ou mais antigos). Cada card mostra a situação do relato.
 - **Detalhes** (`/relatos/:reportId`): botão **Ver relato** na lista. Mostra a descrição, o endereço, um minimapa do local, a data, a situação do relato e, quando existir, o resultado da análise.
 - **Mapa** (`/mapa`): mapa real (Leaflet + OpenStreetMap) centrado na região abrangida pelo projeto, a **Grande Vitória/ES** (Vitória, Vila Velha, Serra, Cariacica, Viana, Guarapari e Fundão), com um marcador por relato na cor da prioridade (cinza = sem análise). Clicar no marcador abre um resumo com link para o relato; na lista ao lado, **Localizar no mapa** centraliza o relato. Relatos fora da Grande Vitória são contados no topo do mapa.

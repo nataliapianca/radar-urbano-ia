@@ -8,6 +8,7 @@ import { categories, priorities } from '../data/categories'
 import { useDocumentTitle } from '../hooks/useDocumentTitle'
 import { useReports } from '../hooks/useReports'
 import {
+  countLabel,
   displayId,
   formatCoordinates,
   normalizeSearch,
@@ -27,6 +28,7 @@ export default function ReportsPage() {
   const [priority, setPriority] = useState('')
   const [order, setOrder] = useState('recent')
   useDocumentTitle('Ocorrências')
+  const pending = reports.filter((report) => !report.analysis).length
   const filtered = reports.filter((report) => {
     const text = normalizeSearch(
       [
@@ -57,7 +59,12 @@ export default function ReportsPage() {
   return (
     <>
       <PageHeader
-        eyebrow="ACOMPANHAMENTO"
+        context={
+          loading
+            ? null
+            : countLabel(reports.length, 'relato', 'relatos') +
+              (pending ? ' · ' + pending + ' aguardando análise' : '')
+        }
         title="Ocorrências"
         description="Consulte os relatos registrados e acompanhe como as informações são organizadas para cuidar da cidade."
       >

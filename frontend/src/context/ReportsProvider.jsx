@@ -11,6 +11,7 @@ export default function ReportsProvider({ children }) {
   const [error, setError] = useState('')
   const [attempt, setAttempt] = useState(0)
   const [pollRound, setPollRound] = useState(0)
+  const [updatedAt, setUpdatedAt] = useState(null)
 
   useEffect(() => {
     const controller = new AbortController()
@@ -18,6 +19,7 @@ export default function ReportsProvider({ children }) {
       .then((list) => {
         // A API lista do mais antigo para o mais novo.
         setReports(list.reverse())
+        setUpdatedAt(new Date())
         setError('')
       })
       .catch((err) => {
@@ -46,7 +48,10 @@ export default function ReportsProvider({ children }) {
       remaining -= 1
       if (remaining <= 0) clearInterval(timer)
       listReports()
-        .then((list) => setReports(list.reverse()))
+        .then((list) => {
+          setReports(list.reverse())
+          setUpdatedAt(new Date())
+        })
         .catch(() => {})
     }, POLL_INTERVAL)
     return () => clearInterval(timer)
@@ -60,8 +65,8 @@ export default function ReportsProvider({ children }) {
   }, [])
 
   const value = useMemo(
-    () => ({ reports, loading, error, reload, addReport }),
-    [reports, loading, error, reload, addReport],
+    () => ({ reports, loading, error, updatedAt, reload, addReport }),
+    [reports, loading, error, updatedAt, reload, addReport],
   )
 
   return (

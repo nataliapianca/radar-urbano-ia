@@ -14,6 +14,8 @@ import {
   reportTitle,
 } from '../utils/formatters'
 
+const priorityStyles = { Alta: 'high', Média: 'medium', Baixa: 'low' }
+
 export default function ReportDetailPage() {
   const { reportId } = useParams()
   const { state } = useLocation()
@@ -74,12 +76,23 @@ export default function ReportDetailPage() {
         </div>
       )}
       <PageHeader
-        eyebrow={displayId(report) + ' · ' + report.status.toUpperCase()}
         title={reportTitle(report)}
+        context={
+          <>
+            <span className="status-label">{report.status}</span>
+            {displayId(report)}
+          </>
+        }
         description="Informações do relato e resultado da análise."
       />
       <div className="details-layout">
-        <section className="card detail-card" aria-labelledby="relato-title">
+        <section
+          className={
+            'card detail-card priority-stripe ' +
+            (priorityStyles[report.analysis?.priority] || 'pending')
+          }
+          aria-labelledby="relato-title"
+        >
           <h2 id="relato-title">Sobre o relato</h2>
           <p className="detail-description">{report.description}</p>
           <div className="detail-meta">
@@ -113,7 +126,10 @@ export default function ReportDetailPage() {
             </div>
           </div>
         </section>
-        <section className="card analysis-card" aria-labelledby="analise-title">
+        <section
+          className="card analysis-card feature-card"
+          aria-labelledby="analise-title"
+        >
           <div className="analysis-heading">
             <span className="section-icon">
               <Icon name="sparkles" size={22} />

@@ -1,3 +1,36 @@
+export function countLabel(count, singular, plural) {
+  return count + ' ' + (count === 1 ? singular : plural)
+}
+
+const relativeFormat = new Intl.RelativeTimeFormat('pt-BR', { numeric: 'auto' })
+const relativeSteps = [
+  ['year', 31536000],
+  ['month', 2592000],
+  ['week', 604800],
+  ['day', 86400],
+  ['hour', 3600],
+  ['minute', 60],
+]
+
+// "há 2 horas", "ontem", "agora mesmo".
+export function formatRelative(value) {
+  const seconds = (new Date(value).getTime() - Date.now()) / 1000
+  for (const [unit, size] of relativeSteps)
+    if (Math.abs(seconds) >= size)
+      return relativeFormat.format(Math.round(seconds / size), unit)
+  return 'agora mesmo'
+}
+
+// Bairro e cidade do endereço confirmado, sem rua, CEP e país.
+export function shortAddress(location) {
+  if (!location.address) return formatCoordinates(location)
+  const parts = location.address
+    .split(',')
+    .map((part) => part.trim())
+    .filter((part) => part && part !== 'Brasil' && !/^\d{5}-?\d{3}$/.test(part))
+  return parts.slice(-2).join(', ')
+}
+
 export function formatDate(value) {
   return new Intl.DateTimeFormat('pt-BR', {
     day: '2-digit',
@@ -10,12 +43,6 @@ export function reportTitle(report) {
   return firstSentence.length > 95
     ? firstSentence.slice(0, 95) + '…'
     : firstSentence
-}
-
-// A descrição só repete o título quando tem uma única frase.
-export function hasMoreThanTitle(report) {
-  const rest = report.description.trim().slice(reportTitle(report).length)
-  return rest.replace(/^[.!?…\s]+/, '').length > 0
 }
 
 export function displayId(report) {

@@ -30,7 +30,7 @@ function BarChart({ items }) {
 }
 
 export default function DashboardPage() {
-  const { reports, error } = useReports()
+  const { reports, error, updatedAt } = useReports()
   useDocumentTitle('Painel')
   const analyzed = reports.filter((report) => report.analysis)
   const categoryCounts = categories.map((category) => ({
@@ -63,19 +63,19 @@ export default function DashboardPage() {
     {
       label: 'Relatos registrados',
       value: reports.length,
-      icon: 'list',
+      stripe: 'stripe-brand',
       hint: 'Total de relatos recebidos',
     },
     {
       label: 'Relatos com prioridade alta',
       value: highCount,
-      icon: 'shield',
+      stripe: 'high',
       hint: 'Entre os relatos classificados',
     },
     {
       label: 'Categorias representadas',
       value: represented + ' / ' + categories.length,
-      icon: 'grid',
+      stripe: 'stripe-accent',
       hint: 'Categorias com ao menos um relato',
     },
   ]
@@ -83,7 +83,14 @@ export default function DashboardPage() {
   return (
     <>
       <PageHeader
-        eyebrow="VISÃO ADMINISTRATIVA"
+        context={
+          updatedAt &&
+          'Atualizado às ' +
+            updatedAt.toLocaleTimeString('pt-BR', {
+              hour: '2-digit',
+              minute: '2-digit',
+            })
+        }
         title="Painel de ocorrências"
         description={
           'Indicadores dos relatos registrados ' +
@@ -98,15 +105,15 @@ export default function DashboardPage() {
       )}
       <div className="statistics-grid">
         {statistics.map((item) => (
-          <section className="card statistic-card" key={item.label}>
+          <section
+            className={'card statistic-card priority-stripe ' + item.stripe}
+            key={item.label}
+          >
             <div>
               <p>{item.label}</p>
               <strong>{item.value}</strong>
               <span>{item.hint}</span>
             </div>
-            <span className="category-icon">
-              <Icon name={item.icon} size={23} />
-            </span>
           </section>
         ))}
       </div>
@@ -120,7 +127,7 @@ export default function DashboardPage() {
           </div>
           <BarChart items={categoryCounts} />
         </section>
-        <section className="card chart-card">
+        <section className="card chart-card feature-card">
           <div className="section-heading">
             <div>
               <h2>Distribuição de prioridades</h2>

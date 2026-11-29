@@ -5,12 +5,13 @@ import { useNavigate } from 'react-router'
 import { studyRegion, tileLayer } from '../config/region'
 import { formatCoordinates, reportTitle } from '../utils/formatters'
 
+// Mesmas cores sólidas das prioridades no CSS (--prio-*-solid).
 const priorityColors = {
-  Alta: '#d75551',
-  Média: '#dca547',
-  Baixa: '#4e9d73',
+  Alta: '#a8282e',
+  Média: '#b35a1b',
+  Baixa: '#26408b',
 }
-const pendingColor = '#8696ad'
+const pendingColor = '#6f766b'
 
 // O conteúdo vem dos relatos (texto do usuário): monta com textContent, nunca innerHTML.
 function popupContent(report, onOpen) {
