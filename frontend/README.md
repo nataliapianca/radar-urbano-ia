@@ -13,7 +13,7 @@ Dentro de `frontend`:
 - `src/App.jsx`: rotas da aplicação.
 - `src/pages/`: telas.
 - `src/components/`: componentes compartilhados.
-- `src/context/` e `src/hooks/`: estado dos relatos (`ReportsProvider`, `useReports`), carregado da API.
+- `src/context/` e `src/hooks/`: estado dos relatos (`ReportsProvider`, `useReports`), carregado da API, e o título da aba de cada tela (`useDocumentTitle`).
 - `src/services/api.js`: cliente HTTP da API e conversão dos campos da API para o formato das telas.
 - `src/data/`: categorias e prioridades.
 - `src/config/region.js`: região de estudo (nome, centro, zoom e limites) e camada de mapa. Para trocar de região, altere só este arquivo.
@@ -78,37 +78,22 @@ Outros scripts: `npm.cmd run lint` e `npm.cmd run build`.
 
 Use o menu para navegar:
 
-- **Registrar relato** (`/`): formulário com a descrição e a localização. Todos os campos são obrigatórios: descrição (de 10 a 5000 caracteres), latitude (de -90 a 90) e longitude (de -180 a 180). O botão **Usar exemplo** preenche um relato de teste. Após o envio, abre o detalhe do relato criado.
-- **Ocorrências** (`/relatos`): lista dos relatos registrados, do mais recente para o mais antigo, com busca por texto e filtros por categoria e prioridade.
-- **Detalhes** (`/relatos/:reportId`): botão **Ver relato** na lista. Mostra a descrição, as coordenadas, a data, a situação do relato (`Recebido`, `Classificado`...) e, quando existir, o resultado da análise.
+- **Registrar relato** (`/`): formulário com a descrição (10 a 5000 caracteres) e o endereço do problema. O botão **Buscar endereço** (ou Enter no campo) consulta o endereço e mostra até três opções; é preciso escolher uma antes de enviar. O botão **Usar exemplo** preenche um relato de teste com local já confirmado. Após o envio, abre o detalhe do relato criado.
+- **Ocorrências** (`/relatos`): lista dos relatos com busca por descrição, endereço ou identificação, filtros por categoria e prioridade e ordenação (mais recentes, maior prioridade ou mais antigos). Cada card mostra a situação do relato.
+- **Detalhes** (`/relatos/:reportId`): botão **Ver relato** na lista. Mostra a descrição, o endereço, um minimapa do local, a data, a situação do relato e, quando existir, o resultado da análise.
 - **Mapa** (`/mapa`): mapa real (Leaflet + OpenStreetMap) centrado na região abrangida pelo projeto, a **Grande Vitória/ES** (Vitória, Vila Velha, Serra, Cariacica, Viana, Guarapari e Fundão), com um marcador por relato na cor da prioridade (cinza = sem análise). Clicar no marcador abre um resumo com link para o relato; na lista ao lado, **Localizar no mapa** centraliza o relato. Relatos fora da Grande Vitória são contados no topo do mapa.
-- **Painel** (`/painel`): indicadores calculados a partir dos relatos carregados (total, prioridade alta, categorias e distribuição por prioridade).
+- **Painel** (`/painel`): indicadores dos relatos carregados: total, prioridade alta, categorias, distribuição por prioridade, relatos por município da Grande Vitória e por situação.
 
 As telas que dependem da API mostram um aviso de carregamento e, se o serviço estiver indisponível, uma mensagem com o botão **Tentar novamente**.
 
-## Como testar a análise
+## Classificação pela IA
 
-Nenhum componente envia classificação ainda, então os relatos novos aparecem como `Recebido` e sem análise. Para ver a análise nas telas, classifique um relato manualmente:
-
-1. Registre um relato e copie o identificador completo da URL do detalhe (parte depois de `/relatos/`).
-2. Em [http://127.0.0.1:8000/docs](http://127.0.0.1:8000/docs), abra `PUT /relatos/{relato_id}/classificacao`, clique em **Try it out**, cole o identificador e envie, por exemplo:
-
-```json
-{
-  "categoria": "Iluminação",
-  "prioridade": "Alta",
-  "setor": "Iluminação Pública",
-  "risco_associado": "Baixa visibilidade durante a noite.",
-  "informacoes_relevantes": ["Poste apagado"]
-}
-```
-
-3. Recarregue as telas. A categoria e a prioridade aparecem em Ocorrências, Detalhes, Mapa e Painel.
+Ao cadastrar um relato, o backend pede a classificação à IA em segundo plano. O frontend consulta a lista a cada 3 segundos, por até 1 minuto, até o relato aparecer classificado. Sem a chave do Groq (`GROQ_API_KEY` em `ia/.env`), o relato continua como `Recebido`, sem análise. Nesse caso, dá para classificá-lo manualmente em `PUT /relatos/{relato_id}/classificacao` na documentação da API (http://127.0.0.1:8000/docs).
 
 ## Limitações
 
-- A localização é informada por **latitude e longitude obrigatórias**, que é o que a API exige hoje. O campo de endereço ou ponto de referência foi retirado do formulário e voltará quando o backend o aceitar.
-- A classificação (categoria, prioridade, risco e setor) depende da integração com a IA, que ainda não envia resultados ao backend.
+- A busca de endereços depende da chave `GEOAPIFY_API_KEY` no backend.
 - O backend ainda não usa banco de dados: guarda os relatos em memória, e reiniciar o servidor apaga todos eles.
 - As imagens do mapa vêm dos servidores do OpenStreetMap, adequados a desenvolvimento e demonstração; em produção, troque por um provedor de mapas em `src/config/region.js`.
-- Ainda não há autenticação, envio de fotos, busca de endereço, nem atualização da situação do relato (`Em andamento` e `Resolvido`).
+- O município do painel é identificado pelo texto do endereço confirmado; relatos sem endereço reconhecido aparecem como "Endereço não identificado".
+- Ainda não há autenticação, envio de fotos nem atualização da situação do relato (`Em andamento` e `Resolvido`).

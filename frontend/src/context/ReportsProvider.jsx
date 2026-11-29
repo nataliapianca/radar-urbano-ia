@@ -2,11 +2,15 @@ import { useCallback, useEffect, useMemo, useState } from 'react'
 import { createReport, listReports } from '../services/api'
 import { ReportsContext } from './ReportsContext'
 
+const POLL_INTERVAL = 3000
+const POLL_LIMIT = 20
+
 export default function ReportsProvider({ children }) {
   const [reports, setReports] = useState([])
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState('')
   const [attempt, setAttempt] = useState(0)
+  const [pollRound, setPollRound] = useState(0)
 
   useEffect(() => {
     const controller = new AbortController()
@@ -31,21 +35,27 @@ export default function ReportsProvider({ children }) {
   }, [])
 
   // Relatos recém-criados são classificados pela IA em segundo plano:
-  // consulta a lista a cada 3s até que todos tenham classificação.
+  // consulta a lista a cada 3s até que todos tenham classificação, por no
+  // máximo 1 minuto (se a IA falhar, o relato segue sem análise). Um novo
+  // relato reinicia a contagem.
   const hasPending = reports.some((report) => !report.analysis)
   useEffect(() => {
     if (!hasPending) return undefined
+    let remaining = POLL_LIMIT
     const timer = setInterval(() => {
+      remaining -= 1
+      if (remaining <= 0) clearInterval(timer)
       listReports()
         .then((list) => setReports(list.reverse()))
         .catch(() => {})
-    }, 3000)
+    }, POLL_INTERVAL)
     return () => clearInterval(timer)
-  }, [hasPending])
+  }, [hasPending, pollRound])
 
   const addReport = useCallback(async (data) => {
     const report = await createReport(data)
     setReports((current) => [report, ...current])
+    setPollRound((current) => current + 1)
     return report
   }, [])
 

@@ -3,6 +3,7 @@ import { Link, useNavigate } from 'react-router'
 import Icon from '../components/Icon'
 import PageHeader from '../components/PageHeader'
 import { categories, categoryIcons } from '../data/categories'
+import { useDocumentTitle } from '../hooks/useDocumentTitle'
 import { useReports } from '../hooks/useReports'
 import { searchAddress } from '../services/api'
 
@@ -47,6 +48,7 @@ export default function RegisterPage() {
   const [addressOptions, setAddressOptions] = useState([])
   const [selectedLocation, setSelectedLocation] = useState(null)
   const { addReport } = useReports()
+  useDocumentTitle('Registrar relato')
   const navigate = useNavigate()
 
   function updateField(event) {
@@ -86,7 +88,7 @@ export default function RegisterPage() {
       const results = await searchAddress(address)
       if (!results.length) {
         setAddressError(
-          'Nenhum local encontrado. Confira o endereço e tente novamente.',
+          'Nenhum local encontrado na Grande Vitória/ES. Confira o endereço e tente novamente.',
         )
         return
       }
@@ -222,7 +224,7 @@ export default function RegisterPage() {
                 <FieldMessage
                   id="endereco-ajuda"
                   error={errors.address || addressError}
-                  hint="Ex.: Rua Exemplo, 123, Centro, Vitória, ES"
+                  hint="Pressione Enter ou clique em Buscar endereço para ver as opções."
                 />
                 <button
                   className="button secondary address-search-button"
@@ -233,17 +235,6 @@ export default function RegisterPage() {
                   <Icon name="map" size={18} />
                   {searchingAddress ? 'Buscando endereço...' : 'Buscar endereço'}
                 </button>
-                <p className="geocoding-attribution">
-                  Geocodificação por{' '}
-                  <a
-                    href="https://www.geoapify.com/"
-                    target="_blank"
-                    rel="noreferrer"
-                  >
-                    Geoapify
-                  </a>{' '}
-                  .
-                </p>
               </div>
               {addressOptions.length > 0 && (
                 <div className="address-options" aria-label="Endereços encontrados">
@@ -261,20 +252,27 @@ export default function RegisterPage() {
                       }}
                     >
                       {option.endereco}
-                      {option.atribuicao && <small>{option.atribuicao}</small>}
                     </button>
                   ))}
+                  {/* Crédito exigido pelo plano gratuito, junto dos resultados. */}
+                  <p className="geocoding-attribution">
+                    Resultados por{' '}
+                    <a
+                      href="https://www.geoapify.com/"
+                      target="_blank"
+                      rel="noreferrer"
+                    >
+                      Geoapify
+                    </a>
+                    {addressOptions[0].atribuicao &&
+                      ' · ' + addressOptions[0].atribuicao}
+                  </p>
                 </div>
               )}
               {selectedLocation && (
                 <div className="selected-address" role="status">
                   <strong>Local confirmado</strong>
                   <span>{selectedLocation.endereco}</span>
-                  <small>
-                    Coordenadas encontradas:{' '}
-                    {selectedLocation.latitude.toFixed(5)},{' '}
-                    {selectedLocation.longitude.toFixed(5)}
-                  </small>
                   {selectedLocation.atribuicao && (
                     <small>{selectedLocation.atribuicao}</small>
                   )}
@@ -283,8 +281,8 @@ export default function RegisterPage() {
             </div>
             <div className="form-submit">
               <p>
-                <Icon name="info" size={17} />O relato será enviado ao
-                servidor e poderá ser consultado em Ocorrências.
+                <Icon name="info" size={17} />Seu relato será analisado
+                automaticamente e poderá ser acompanhado em Ocorrências.
               </p>
               <button
                 className="button primary"
@@ -321,8 +319,8 @@ export default function RegisterPage() {
                 <div>
                   <h3>Consulte a análise</h3>
                   <p>
-                    A proposta prevê categoria, prioridade, risco e setor
-                    sugerido.
+                    Veja a categoria, a prioridade, o risco e o setor
+                    sugeridos para o problema.
                   </p>
                 </div>
               </li>
@@ -342,7 +340,7 @@ export default function RegisterPage() {
                 </span>
               ))}
             </div>
-            <p>As categorias serão apresentadas como resultado da análise.</p>
+            <p>A análise identifica automaticamente a categoria do problema.</p>
           </section>
         </aside>
       </div>

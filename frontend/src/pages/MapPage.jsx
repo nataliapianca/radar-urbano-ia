@@ -7,6 +7,7 @@ import PageHeader from '../components/PageHeader'
 import PriorityBadge from '../components/PriorityBadge'
 import ReportsMap from '../components/ReportsMap'
 import { studyRegion } from '../config/region'
+import { useDocumentTitle } from '../hooks/useDocumentTitle'
 import { useReports } from '../hooks/useReports'
 import { displayId, formatCoordinates, reportTitle } from '../utils/formatters'
 
@@ -15,6 +16,7 @@ const regionBounds = L.latLngBounds(studyRegion.bounds)
 export default function MapPage() {
   const { reports, loading, error, reload } = useReports()
   const [focus, setFocus] = useState(null)
+  useDocumentTitle('Mapa')
   const outside = reports.filter(
     (report) =>
       !regionBounds.contains([

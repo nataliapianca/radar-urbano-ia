@@ -36,13 +36,20 @@ function popupContent(report, onOpen) {
   return root
 }
 
-export default function ReportsMap({ reports, focus }) {
+export default function ReportsMap({
+  reports,
+  focus,
+  initialView,
+  className = 'leaflet-map',
+}) {
   const containerRef = useRef(null)
   const mapRef = useRef(null)
   const layerRef = useRef(null)
   const markersRef = useRef(new Map())
   const navigate = useNavigate()
   const navigateRef = useRef(navigate)
+  // A visão inicial só é usada na criação do mapa.
+  const initialViewRef = useRef(initialView)
 
   useEffect(() => {
     navigateRef.current = navigate
@@ -50,8 +57,8 @@ export default function ReportsMap({ reports, focus }) {
 
   useEffect(() => {
     const map = L.map(containerRef.current, {
-      center: studyRegion.center,
-      zoom: studyRegion.zoom,
+      center: initialViewRef.current?.center ?? studyRegion.center,
+      zoom: initialViewRef.current?.zoom ?? studyRegion.zoom,
       scrollWheelZoom: false,
     })
     L.tileLayer(tileLayer.url, {
@@ -110,7 +117,7 @@ export default function ReportsMap({ reports, focus }) {
   return (
     <div
       ref={containerRef}
-      className="leaflet-map"
+      className={className}
       role="region"
       aria-label={'Mapa de ocorrências ' + studyRegion.inName}
     />

@@ -1,8 +1,11 @@
+import { useMemo } from 'react'
 import { Link, useLocation, useParams } from 'react-router'
 import EmptyState from '../components/EmptyState'
 import Icon from '../components/Icon'
 import PageHeader from '../components/PageHeader'
 import PriorityBadge from '../components/PriorityBadge'
+import ReportsMap from '../components/ReportsMap'
+import { useDocumentTitle } from '../hooks/useDocumentTitle'
 import { useReports } from '../hooks/useReports'
 import {
   displayId,
@@ -16,6 +19,8 @@ export default function ReportDetailPage() {
   const { state } = useLocation()
   const { reports, loading, error, reload } = useReports()
   const report = reports.find((item) => item.id === reportId)
+  useDocumentTitle(report ? reportTitle(report) : 'Relato')
+  const mapReports = useMemo(() => (report ? [report] : []), [report])
 
   if (loading || error) {
     return (
@@ -25,7 +30,7 @@ export default function ReportDetailPage() {
           title={
             error ? 'Não foi possível carregar o relato' : 'Carregando relato…'
           }
-          description={error || 'Buscando as informações no servidor.'}
+          description={error || 'Buscando as informações do relato.'}
         >
           {error && (
             <button className="button secondary" type="button" onClick={reload}>
@@ -88,11 +93,16 @@ export default function ReportDetailPage() {
                 Lat. {report.location.latitude.toFixed(5)} · Long.{' '}
                 {report.location.longitude.toFixed(5)}
               </small>
-              {report.location.attribution && (
-                <small>{report.location.attribution}</small>
-              )}
             </div>
           </div>
+          <ReportsMap
+            reports={mapReports}
+            initialView={{
+              center: [report.location.latitude, report.location.longitude],
+              zoom: 16,
+            }}
+            className="leaflet-map detail-map"
+          />
           <div className="detail-meta">
             <Icon name="clock" size={20} />
             <div>

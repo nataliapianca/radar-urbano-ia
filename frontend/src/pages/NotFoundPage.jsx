@@ -1,7 +1,9 @@
 import { Link } from 'react-router'
 import EmptyState from '../components/EmptyState'
+import { useDocumentTitle } from '../hooks/useDocumentTitle'
 
 export default function NotFoundPage() {
+  useDocumentTitle('Página não encontrada')
   return (
     <section className="card">
       <EmptyState

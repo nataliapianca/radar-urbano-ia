@@ -4,6 +4,7 @@ import {
   displayId,
   formatCoordinates,
   formatDate,
+  hasMoreThanTitle,
   reportTitle,
 } from '../utils/formatters'
 import Icon from './Icon'
@@ -28,18 +29,18 @@ export default function ReportCard({ report }) {
       <h2>
         <Link to={'/relatos/' + report.id}>{reportTitle(report)}</Link>
       </h2>
-      <p className="report-description">{report.description}</p>
+      {hasMoreThanTitle(report) && (
+        <p className="report-description">{report.description}</p>
+      )}
       <p className="report-location">
         <Icon name="pin" size={16} />
         {formatCoordinates(report.location)}
       </p>
-      {report.location.attribution && (
-        <small className="location-attribution">
-          {report.location.attribution}
-        </small>
-      )}
       <div className="report-card-bottom">
-        <time dateTime={report.createdAt}>{formatDate(report.createdAt)}</time>
+        <span className="report-meta">
+          <time dateTime={report.createdAt}>{formatDate(report.createdAt)}</time>
+          <span className="status-label">{report.status}</span>
+        </span>
         <Link className="text-link" to={'/relatos/' + report.id}>
           Ver relato
           <Icon name="arrow" size={17} />

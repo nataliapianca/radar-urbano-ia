@@ -76,8 +76,8 @@ const paths = {
   ),
   lamp: (
     <>
-      <path d="M12 3v18M8 21h8M12 5h5l3 5h-9l3-5" />
-      <path d="M16 13v2m4-3 1 2m-9-2-1 2" />
+      <path d="M9 18h6M10 21h4" />
+      <path d="M12 3a6 6 0 0 0-4 10.5c.8.8 1 1.5 1 2.5h6c0-1 .2-1.7 1-2.5A6 6 0 0 0 12 3Z" />
     </>
   ),
   leaf: (
@@ -88,7 +88,10 @@ const paths = {
   ),
   road: (
     <>
-      <path d="m7 3-3 18M17 3l3 18M12 3v3m0 4v4m0 4v3" />
+      <rect x="8" y="2" width="8" height="20" rx="3" />
+      <circle cx="12" cy="7" r="1.5" />
+      <circle cx="12" cy="12" r="1.5" />
+      <circle cx="12" cy="17" r="1.5" />
     </>
   ),
   trash: (

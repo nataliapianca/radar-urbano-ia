@@ -7,6 +7,15 @@ export const studyRegion = {
   inName: 'na Grande Vitória/ES',
   center: [-20.3, -40.33],
   zoom: 11,
+  municipalities: [
+    'Vitória',
+    'Vila Velha',
+    'Serra',
+    'Cariacica',
+    'Viana',
+    'Guarapari',
+    'Fundão',
+  ],
   // Limites aproximados da região metropolitana: [sudoeste, nordeste].
   bounds: [
     [-20.87, -40.8],

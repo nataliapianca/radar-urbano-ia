@@ -17,3 +17,5 @@ export const categoryIcons = {
   Segurança: 'shield',
   'Meio Ambiente': 'leaf',
 }
+
+export const statuses = ['Recebido', 'Classificado', 'Em andamento', 'Resolvido']
