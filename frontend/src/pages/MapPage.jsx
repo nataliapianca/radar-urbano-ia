@@ -1,117 +1,115 @@
+import L from 'leaflet'
+import { useState } from 'react'
 import { Link } from 'react-router'
+import EmptyState from '../components/EmptyState'
 import Icon from '../components/Icon'
 import PageHeader from '../components/PageHeader'
 import PriorityBadge from '../components/PriorityBadge'
+import ReportsMap from '../components/ReportsMap'
+import { studyRegion } from '../config/region'
 import { useReports } from '../hooks/useReports'
-import { displayId, reportTitle } from '../utils/formatters'
+import { displayId, formatCoordinates, reportTitle } from '../utils/formatters'
 
-const priorityStyles = { Alta: 'high', Média: 'medium', Baixa: 'low' }
-const MAX_MARKERS = 30
-
-// Posiciona os marcadores pela caixa delimitadora dos relatos (mapa ilustrativo).
-function markerPositions(list) {
-  const lats = list.map((report) => report.location.latitude)
-  const lons = list.map((report) => report.location.longitude)
-  const minLat = Math.min(...lats)
-  const maxLat = Math.max(...lats)
-  const minLon = Math.min(...lons)
-  const maxLon = Math.max(...lons)
-  const scale = (value, min, max) =>
-    max === min ? 50 : 12 + ((value - min) / (max - min)) * 76
-  return list.map((report) => ({
-    left: scale(report.location.longitude, minLon, maxLon) + '%',
-    top: 100 - scale(report.location.latitude, minLat, maxLat) + '%',
-  }))
-}
+const regionBounds = L.latLngBounds(studyRegion.bounds)
 
 export default function MapPage() {
-  const { reports } = useReports()
-  const shown = reports.slice(0, MAX_MARKERS)
-  const positions = shown.length ? markerPositions(shown) : []
+  const { reports, loading, error, reload } = useReports()
+  const [focus, setFocus] = useState(null)
+  const outside = reports.filter(
+    (report) =>
+      !regionBounds.contains([
+        report.location.latitude,
+        report.location.longitude,
+      ]),
+  ).length
 
   return (
     <>
       <PageHeader
         eyebrow="VISÃO DO TERRITÓRIO"
         title="Mapa de ocorrências"
-        description="Esboço do espaço que apresentará os relatos no recorte escolhido para o estudo de caso."
-      >
-        <span className="outline-pill">Esboço</span>
-      </PageHeader>
+        description={
+          'Veja onde estão os problemas relatados em ' +
+          studyRegion.name +
+          '. As cores indicam a prioridade definida na análise.'
+        }
+      />
       <div className="map-layout">
-        <section
-          className="card map-card"
-          aria-label="Prévia ilustrativa do mapa"
-        >
+        <section className="card map-card" aria-labelledby="mapa-regiao">
           <div className="map-topline">
             <Icon name="pin" size={20} />
             <div>
-              <strong>Região a definir</strong>
+              <strong id="mapa-regiao">{studyRegion.name}</strong>
               <span>
-                Posições relativas às coordenadas dos relatos, sem mapa geográfico.
+                {loading
+                  ? 'Carregando relatos…'
+                  : reports.length === 1
+                    ? '1 relato no mapa.'
+                    : reports.length + ' relatos no mapa.'}
+                {outside > 0 && ' ' + outside + ' fora da região de estudo.'}
               </span>
             </div>
           </div>
-          <div className="map-preview">
-            <div className="map-green map-green-one" />
-            <div className="map-green map-green-two" />
-            <div className="map-road map-road-one" />
-            <div className="map-road map-road-two" />
-            <div className="map-road map-road-three" />
-            <div className="map-region-label">
-              <Icon name="map" size={34} />
-              <strong>Seu território, em perspectiva</strong>
-              <span>O mapa da região será incluído nesta área.</span>
-            </div>
-            {shown.map((report, index) => (
-              <Link
-                key={report.id}
-                to={'/relatos/' + report.id}
-                style={positions[index]}
-                className={
-                  'map-marker ' +
-                  (priorityStyles[report.analysis?.priority] || 'pending')
-                }
-                aria-label={
-                  'Ver ' +
-                  displayId(report) +
-                  (report.analysis
-                    ? ', prioridade ' + report.analysis.priority.toLowerCase()
-                    : ', sem análise')
-                }
-              >
-                <Icon name="pin" size={24} />
-              </Link>
-            ))}
-          </div>
+          <ReportsMap reports={reports} focus={focus} />
           <div className="map-legend">
             <strong>Prioridades</strong>
             <PriorityBadge priority="Alta" />
             <PriorityBadge priority="Média" />
             <PriorityBadge priority="Baixa" />
+            <PriorityBadge />
           </div>
         </section>
-        <aside className="card map-reports">
-          <h2>Relatos registrados</h2>
-          <p>
-            {shown.length
-              ? 'Clique em um marcador ou consulte os detalhes.'
-              : 'Nenhum relato registrado ainda.'}
-          </p>
-          {shown.map((report) => (
-            <Link
-              key={report.id}
-              className="map-report"
-              to={'/relatos/' + report.id}
+        <aside className="card map-reports" aria-labelledby="mapa-lista">
+          <h2 id="mapa-lista">Relatos registrados</h2>
+          {error ? (
+            <EmptyState
+              icon="info"
+              title="Não foi possível carregar os relatos"
+              description={error}
             >
-              <span>
-                {displayId(report)}
-                <Icon name="arrow" size={17} />
-              </span>
-              <strong>{reportTitle(report)}</strong>
-              <PriorityBadge priority={report.analysis?.priority} />
-            </Link>
-          ))}
+              <button
+                className="button secondary"
+                type="button"
+                onClick={reload}
+              >
+                Tentar novamente
+              </button>
+            </EmptyState>
+          ) : (
+            <>
+              <p>
+                {reports.length
+                  ? 'Selecione um relato para localizá-lo no mapa.'
+                  : loading
+                    ? 'Carregando relatos…'
+                    : 'Nenhum relato registrado ainda.'}
+              </p>
+              <ul className="map-report-list">
+                {reports.map((report) => (
+                  <li key={report.id} className="map-report">
+                    <span>{displayId(report)}</span>
+                    <strong>{reportTitle(report)}</strong>
+                    <small>{formatCoordinates(report.location)}</small>
+                    <PriorityBadge priority={report.analysis?.priority} />
+                    <div className="map-report-actions">
+                      <button
+                        type="button"
+                        className="text-button"
+                        onClick={() => setFocus({ id: report.id, at: Date.now() })}
+                      >
+                        <Icon name="pin" size={16} />
+                        Localizar no mapa
+                      </button>
+                      <Link className="text-link" to={'/relatos/' + report.id}>
+                        Ver relato
+                        <Icon name="arrow" size={16} />
+                      </Link>
+                    </div>
+                  </li>
+                ))}
+              </ul>
+            </>
+          )}
         </aside>
       </div>
     </>
