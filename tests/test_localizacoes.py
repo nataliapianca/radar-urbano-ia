@@ -95,6 +95,8 @@ def test_parametros_enviados_ao_geoapify(com_chave, urlopen_falso):
     url = chamadas[0].full_url
     assert url.startswith("https://api.geoapify.com/v1/geocode/search?")
     assert "filter=countrycode%3Abr" in url
+    assert "rect%3A-40.80%2C-20.87%2C-40.05%2C-19.78" in url
+    assert "bias=proximity%3A-40.33%2C-20.30" in url
     assert "limit=3" in url
     assert "apiKey=chave-de-teste" in url
 
