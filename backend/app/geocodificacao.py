@@ -7,6 +7,12 @@ from urllib.parse import urlencode
 from urllib.request import Request, urlopen
 
 
+# Região abrangida pelo projeto: Grande Vitória (ES). Retângulo aproximado em
+# lon/lat (oeste, sul, leste, norte), o mesmo de frontend/src/config/region.js.
+REGIAO_RETANGULO = "-40.80,-20.87,-40.05,-19.78"
+REGIAO_CENTRO = "-40.33,-20.30"
+
+
 class GeocodificacaoIndisponivel(Exception):
     pass
 
@@ -23,7 +29,8 @@ def buscar_endereco(endereco: str) -> list[dict]:
         "format": "json",
         "limit": 3,
         "lang": "pt",
-        "filter": "countrycode:br",
+        "filter": f"countrycode:br|rect:{REGIAO_RETANGULO}",
+        "bias": f"proximity:{REGIAO_CENTRO}",
         "apiKey": api_key,
     })
     requisicao = Request(

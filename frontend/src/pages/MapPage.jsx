@@ -7,14 +7,24 @@ import PageHeader from '../components/PageHeader'
 import PriorityBadge from '../components/PriorityBadge'
 import ReportsMap from '../components/ReportsMap'
 import { studyRegion } from '../config/region'
+import { useDocumentTitle } from '../hooks/useDocumentTitle'
 import { useReports } from '../hooks/useReports'
-import { displayId, formatCoordinates, reportTitle } from '../utils/formatters'
+import {
+  analysisLabels,
+  analysisState,
+  countLabel,
+  displayId,
+  reportTitle,
+  shortAddress,
+} from '../utils/formatters'
 
+const priorityStyles = { Alta: 'high', Média: 'medium', Baixa: 'low' }
 const regionBounds = L.latLngBounds(studyRegion.bounds)
 
 export default function MapPage() {
   const { reports, loading, error, reload } = useReports()
   const [focus, setFocus] = useState(null)
+  useDocumentTitle('Mapa')
   const outside = reports.filter(
     (report) =>
       !regionBounds.contains([
@@ -26,7 +36,14 @@ export default function MapPage() {
   return (
     <>
       <PageHeader
-        eyebrow="VISÃO DO TERRITÓRIO"
+        context={
+          loading
+            ? null
+            : countLabel(reports.length, 'relato', 'relatos') +
+              ' em ' +
+              studyRegion.municipalities.length +
+              ' municípios'
+        }
         title="Mapa de ocorrências"
         description={
           'Veja onde estão os problemas relatados ' +
@@ -59,7 +76,10 @@ export default function MapPage() {
             <PriorityBadge />
           </div>
         </section>
-        <aside className="card map-reports" aria-labelledby="mapa-lista">
+        <aside
+          className="card map-reports feature-card"
+          aria-labelledby="mapa-lista"
+        >
           <h2 id="mapa-lista">Relatos registrados</h2>
           {error ? (
             <EmptyState
@@ -86,11 +106,20 @@ export default function MapPage() {
               </p>
               <ul className="map-report-list">
                 {reports.map((report) => (
-                  <li key={report.id} className="map-report">
+                  <li
+                    key={report.id}
+                    className={
+                      'map-report priority-stripe ' +
+                      (priorityStyles[report.analysis?.priority] || 'pending')
+                    }
+                  >
                     <span>{displayId(report)}</span>
                     <strong>{reportTitle(report)}</strong>
-                    <small>{formatCoordinates(report.location)}</small>
-                    <PriorityBadge priority={report.analysis?.priority} />
+                    <small>{shortAddress(report.location)}</small>
+                    <PriorityBadge
+                      priority={report.analysis?.priority}
+                      pendingLabel={analysisLabels[analysisState(report)]}
+                    />
                     <div className="map-report-actions">
                       <button
                         type="button"

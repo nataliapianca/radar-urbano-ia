@@ -4,7 +4,7 @@ import { studyRegion } from '../config/region'
 import Icon from './Icon'
 
 const navigation = [
-  { to: '/', label: 'Registrar relato', icon: 'plus', end: true },
+  { to: '/', label: 'Registrar relato', short: 'Registrar', icon: 'plus', end: true },
   { to: '/relatos', label: 'Ocorrências', icon: 'list' },
   { to: '/mapa', label: 'Mapa', icon: 'map' },
   { to: '/painel', label: 'Painel', icon: 'grid' },
@@ -17,10 +17,6 @@ export default function AppLayout() {
   useEffect(() => {
     window.scrollTo(0, 0)
     mainRef.current?.focus({ preventScroll: true })
-    const page = navigation.find((item) =>
-      item.end ? pathname === item.to : pathname.startsWith(item.to),
-    )
-    document.title = (page?.label || 'Página') + ' | Radar Urbano IA'
   }, [pathname])
 
   return (
@@ -54,26 +50,19 @@ export default function AppLayout() {
                 }
               >
                 <Icon name={item.icon} size={18} />
-                {item.label}
+                <span className="nav-label">{item.label}</span>
+                {item.short && (
+                  <span className="nav-label-short">{item.short}</span>
+                )}
               </NavLink>
             ))}
           </nav>
-          <span className="demo-pill">
-            <span className="status-dot" />
-            Protótipo
-          </span>
-        </div>
-      </header>
-      <div className="demo-notice">
-        <div className="container">
-          <Icon name="info" size={17} />
-          <span>Protótipo em desenvolvimento.</span>
-          <span className="study-region">
+          <span className="region-pill" title="Região abrangida">
             <Icon name="pin" size={15} />
             {studyRegion.name}
           </span>
         </div>
-      </div>
+      </header>
       <main
         id="conteudo"
         ref={mainRef}
@@ -88,6 +77,20 @@ export default function AppLayout() {
           Integrador IV
         </span>
         <span>Participação cidadã. Informação para cuidar da cidade.</span>
+        <small className="footer-attribution">
+          Mapas e endereços ©{' '}
+          <a
+            href="https://www.openstreetmap.org/copyright"
+            target="_blank"
+            rel="noreferrer"
+          >
+            OpenStreetMap
+          </a>{' '}
+          contributors · Busca de endereços por{' '}
+          <a href="https://www.geoapify.com/" target="_blank" rel="noreferrer">
+            Geoapify
+          </a>
+        </small>
       </footer>
     </div>
   )

@@ -3,8 +3,12 @@ import { Link, useNavigate } from 'react-router'
 import Icon from '../components/Icon'
 import PageHeader from '../components/PageHeader'
 import { categories, categoryIcons } from '../data/categories'
+import { useDocumentTitle } from '../hooks/useDocumentTitle'
 import { useReports } from '../hooks/useReports'
 import { searchAddress } from '../services/api'
+
+// O botão "Usar exemplo" só aparece com VITE_MODO_DEMO=true (apresentação e testes).
+const demoMode = import.meta.env.VITE_MODO_DEMO === 'true'
 
 const initialForm = {
   description: '',
@@ -24,13 +28,14 @@ const exampleLocation = {
   atribuicao: null,
 }
 
-function FieldMessage({ id, error, hint }) {
+// Mostra a mensagem de erro do campo; sem erro, o elemento fica vazio e oculto.
+function FieldMessage({ id, error }) {
   return (
     <p
       id={id}
       className={error ? 'field-message error-message' : 'field-message'}
     >
-      {error || hint}
+      {error}
     </p>
   )
 }
@@ -47,6 +52,7 @@ export default function RegisterPage() {
   const [addressOptions, setAddressOptions] = useState([])
   const [selectedLocation, setSelectedLocation] = useState(null)
   const { addReport } = useReports()
+  useDocumentTitle('Registrar relato')
   const navigate = useNavigate()
 
   function updateField(event) {
@@ -86,7 +92,7 @@ export default function RegisterPage() {
       const results = await searchAddress(address)
       if (!results.length) {
         setAddressError(
-          'Nenhum local encontrado. Confira o endereço e tente novamente.',
+          'Nenhum local encontrado na Grande Vitória/ES. Confira o endereço e tente novamente.',
         )
         return
       }
@@ -142,21 +148,11 @@ export default function RegisterPage() {
   return (
     <>
       <PageHeader
-        eyebrow="PARTICIPAÇÃO CIDADÃ"
         title="Relate um problema urbano"
         description="Um buraco na rua, uma luz apagada, um espaço que precisa de cuidado. Seu olhar ajuda a entender o que acontece na cidade."
       />
       <div className="registration-layout">
-        <section className="card form-card" aria-labelledby="form-title">
-          <div className="section-heading">
-            <span className="section-icon">
-              <Icon name="plus" size={22} />
-            </span>
-            <div>
-              <h2 id="form-title">Novo relato</h2>
-              <p>Conte o que você encontrou e onde aconteceu.</p>
-            </div>
-          </div>
+        <section className="card form-card" aria-label="Novo relato">
           <form noValidate onSubmit={submit}>
             {(Object.keys(errors).length > 0 || submitError) && (
               <p className="form-alert" role="alert">
@@ -165,16 +161,21 @@ export default function RegisterPage() {
             )}
             <div className="form-field">
               <div className="field-label-row">
-                <label htmlFor="descricao">
+                <label htmlFor="descricao" className="step-label">
+                  <span className="step-number" aria-hidden="true">
+                    1
+                  </span>
                   O que está acontecendo? <span aria-hidden="true">*</span>
                 </label>
-                <button
-                  type="button"
-                  className="text-button"
-                  onClick={fillExample}
-                >
-                  Usar exemplo
-                </button>
+                {demoMode && (
+                  <button
+                    type="button"
+                    className="text-button"
+                    onClick={fillExample}
+                  >
+                    Usar exemplo
+                  </button>
+                )}
               </div>
               <textarea
                 id="descricao"
@@ -191,22 +192,19 @@ export default function RegisterPage() {
               <FieldMessage
                 id="descricao-ajuda"
                 error={errors.description}
-                hint="Uma descrição clara facilita a compreensão do problema."
               />
             </div>
             <div className="coordinates-panel">
-              <p className="coordinates-title">
-                <Icon name="map" size={18} />
-                Onde está o problema? <span aria-hidden="true">*</span>
-              </p>
-              <p className="field-message">
-                Informe o endereço completo. Vamos buscar opções para você
-                escolher a correta.
-              </p>
               <div className="form-field address-search-field">
-                <label htmlFor="endereco">
-                  Endereço do problema <span aria-hidden="true">*</span>
+                <label htmlFor="endereco" className="step-label">
+                  <span className="step-number" aria-hidden="true">
+                    2
+                  </span>
+                  Onde está o problema? <span aria-hidden="true">*</span>
                 </label>
+                <p className="field-intro">
+                  Informe o endereço completo e escolha a opção correta.
+                </p>
                 <input
                   id="endereco"
                   name="address"
@@ -216,13 +214,12 @@ export default function RegisterPage() {
                   onKeyDown={searchOnEnter}
                   aria-invalid={Boolean(errors.address || addressError)}
                   aria-describedby="endereco-ajuda"
-                  placeholder="Rua, número, bairro, cidade e estado"
+                  placeholder="Rua, número, bairro e cidade"
                   maxLength={300}
                 />
                 <FieldMessage
                   id="endereco-ajuda"
                   error={errors.address || addressError}
-                  hint="Ex.: Rua Exemplo, 123, Centro, Vitória, ES"
                 />
                 <button
                   className="button secondary address-search-button"
@@ -233,17 +230,6 @@ export default function RegisterPage() {
                   <Icon name="map" size={18} />
                   {searchingAddress ? 'Buscando endereço...' : 'Buscar endereço'}
                 </button>
-                <p className="geocoding-attribution">
-                  Geocodificação por{' '}
-                  <a
-                    href="https://www.geoapify.com/"
-                    target="_blank"
-                    rel="noreferrer"
-                  >
-                    Geoapify
-                  </a>{' '}
-                  .
-                </p>
               </div>
               {addressOptions.length > 0 && (
                 <div className="address-options" aria-label="Endereços encontrados">
@@ -261,20 +247,27 @@ export default function RegisterPage() {
                       }}
                     >
                       {option.endereco}
-                      {option.atribuicao && <small>{option.atribuicao}</small>}
                     </button>
                   ))}
+                  {/* Crédito exigido pelo plano gratuito, junto dos resultados. */}
+                  <p className="geocoding-attribution">
+                    Resultados por{' '}
+                    <a
+                      href="https://www.geoapify.com/"
+                      target="_blank"
+                      rel="noreferrer"
+                    >
+                      Geoapify
+                    </a>
+                    {addressOptions[0].atribuicao &&
+                      ' · ' + addressOptions[0].atribuicao}
+                  </p>
                 </div>
               )}
               {selectedLocation && (
                 <div className="selected-address" role="status">
                   <strong>Local confirmado</strong>
                   <span>{selectedLocation.endereco}</span>
-                  <small>
-                    Coordenadas encontradas:{' '}
-                    {selectedLocation.latitude.toFixed(5)},{' '}
-                    {selectedLocation.longitude.toFixed(5)}
-                  </small>
                   {selectedLocation.atribuicao && (
                     <small>{selectedLocation.atribuicao}</small>
                   )}
@@ -283,8 +276,8 @@ export default function RegisterPage() {
             </div>
             <div className="form-submit">
               <p>
-                <Icon name="info" size={17} />O relato será enviado ao
-                servidor e poderá ser consultado em Ocorrências.
+                <Icon name="info" size={17} />Seu relato será analisado
+                automaticamente e poderá ser acompanhado em Ocorrências.
               </p>
               <button
                 className="button primary"
@@ -298,8 +291,7 @@ export default function RegisterPage() {
           </form>
         </section>
         <aside className="registration-aside">
-          <section className="card guide-card">
-            <p className="eyebrow">DO RELATO À INFORMAÇÃO</p>
+          <section className="card guide-card feature-card">
             <h2>Uma cidade melhor começa com participação.</h2>
             <ol className="guide-steps">
               <li>
@@ -321,8 +313,8 @@ export default function RegisterPage() {
                 <div>
                   <h3>Consulte a análise</h3>
                   <p>
-                    A proposta prevê categoria, prioridade, risco e setor
-                    sugerido.
+                    Veja a categoria, a prioridade, o risco e o setor
+                    sugeridos para o problema.
                   </p>
                 </div>
               </li>
@@ -342,7 +334,7 @@ export default function RegisterPage() {
                 </span>
               ))}
             </div>
-            <p>As categorias serão apresentadas como resultado da análise.</p>
+            <p>A análise identifica automaticamente a categoria do problema.</p>
           </section>
         </aside>
       </div>

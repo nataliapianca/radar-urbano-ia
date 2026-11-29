@@ -1,50 +1,54 @@
 import { Link } from 'react-router'
 import { categoryIcons } from '../data/categories'
 import {
-  displayId,
-  formatCoordinates,
+  analysisLabels,
+  analysisState,
   formatDate,
+  formatRelative,
   reportTitle,
+  shortAddress,
 } from '../utils/formatters'
 import Icon from './Icon'
-import PriorityBadge from './PriorityBadge'
 
+const priorityStyles = { Alta: 'high', Média: 'medium', Baixa: 'low' }
+
+// O card inteiro leva ao detalhe; a faixa lateral mostra a prioridade.
 export default function ReportCard({ report }) {
+  const { analysis } = report
+  const state = analysisState(report)
   return (
-    <article className="card report-card">
-      <div className="report-card-top">
-        <span className="category-icon">
-          <Icon
-            name={categoryIcons[report.analysis?.category] || 'list'}
-            size={23}
-          />
-        </span>
-        <PriorityBadge priority={report.analysis?.priority} />
-      </div>
-      <p className="report-category">
-        {report.analysis?.category || 'Categoria a definir'}
-        <span>{displayId(report)}</span>
+    <Link
+      to={'/relatos/' + report.id}
+      className={
+        'card report-card ' + (priorityStyles[analysis?.priority] || 'pending')
+      }
+    >
+      <p className={'report-category ' + state}>
+        <Icon
+          name={
+            analysis
+              ? categoryIcons[analysis.category] || 'list'
+              : state === 'late'
+                ? 'info'
+                : 'clock'
+          }
+          size={16}
+        />
+        {analysis
+          ? analysis.category + ' · prioridade ' + analysis.priority.toLowerCase()
+          : analysisLabels[state]}
       </p>
-      <h2>
-        <Link to={'/relatos/' + report.id}>{reportTitle(report)}</Link>
-      </h2>
-      <p className="report-description">{report.description}</p>
+      <h2>{reportTitle(report)}</h2>
       <p className="report-location">
-        <Icon name="pin" size={16} />
-        {formatCoordinates(report.location)}
+        <Icon name="pin" size={15} />
+        {shortAddress(report.location)}
       </p>
-      {report.location.attribution && (
-        <small className="location-attribution">
-          {report.location.attribution}
-        </small>
-      )}
       <div className="report-card-bottom">
-        <time dateTime={report.createdAt}>{formatDate(report.createdAt)}</time>
-        <Link className="text-link" to={'/relatos/' + report.id}>
-          Ver relato
-          <Icon name="arrow" size={17} />
-        </Link>
+        <time dateTime={report.createdAt} title={formatDate(report.createdAt)}>
+          {formatRelative(report.createdAt)}
+        </time>
+        <span className="status-label">{report.status}</span>
       </div>
-    </article>
+    </Link>
   )
 }

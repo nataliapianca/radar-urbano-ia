@@ -61,12 +61,13 @@ opções para a pessoa confirmar:
 ```
 
 Cada opção contém o endereço formatado, latitude e longitude. A busca usa o
-Geoapify Forward Geocoding API, restringindo os resultados ao Brasil. O
+Geoapify Forward Geocoding API, restringindo os resultados à Grande Vitória (ES). O
 frontend não recebe a chave: a chamada externa é feita pelo backend. A pessoa
 precisa selecionar um resultado antes de enviar o relato.
 Crie a chave em https://myprojects.geoapify.com/ e mantenha-a apenas na
 variável `GEOAPIFY_API_KEY` do backend. O formulário exibe as atribuições
-Geoapify e OpenStreetMap exigidas para o uso do plano gratuito.
+Geoapify e OpenStreetMap exigidas para o uso do plano gratuito junto das opções
+de endereço encontradas, e o rodapé do site também as exibe.
 
 ## Integração com a Frente 3
 

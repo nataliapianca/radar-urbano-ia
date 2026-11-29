@@ -35,11 +35,11 @@ O projeto segue uma arquitetura **cliente-servidor em camadas**, dividida em tr�
 
 | Parte | Pasta | Tecnologia | Situação atual |
 |---|---|---|---|
-| **Frontend** | `frontend/` | React 19 + Vite + React Router | Telas conectadas à API (cadastro e consulta de relatos) |
+| **Frontend** | `frontend/` | React 19 + Vite + React Router + Leaflet | Telas conectadas à API: cadastro com busca de endereço, consulta, mapa da Grande Vitória/ES e painel |
 | **Backend (API)** | `backend/` | Python + FastAPI + Pydantic | API REST funcional, com **armazenamento em memória** |
-| **IA** | `ia/` | Python + API Groq (modelo `openai/gpt-oss-120b`) | Script de chat em terminal, **ainda não integrado** |
+| **IA** | `ia/` | Python + API Groq (modelo `openai/gpt-oss-120b`) | Classifica automaticamente os relatos cadastrados (chamada pelo backend) |
 
-> ⚠️ O frontend consome a API para cadastrar e listar relatos. O cadastro localiza endereços com Geoapify; a busca exige `GEOAPIFY_API_KEY` no backend. A IA ainda é independente.
+> ⚠️ O frontend consome a API para cadastrar e listar relatos. O cadastro localiza endereços com Geoapify; a busca exige `GEOAPIFY_API_KEY` no backend. Ao cadastrar um relato, o backend chama a IA em segundo plano e grava a classificação.
 
 ### Diagrama — estado atual
 
@@ -47,31 +47,29 @@ O projeto segue uma arquitetura **cliente-servidor em camadas**, dividida em tr�
 flowchart LR
     U[👤 Usuário] --> FE["Frontend React<br/>(cadastro e consulta)"]
     API["Backend FastAPI<br/>rotas /relatos"] --> MEM[("Repositório<br/>em memória")]
-    DEV[👩‍💻 Desenvolvedor] --> IA["ia/UrbanIA<br/>chat no terminal"]
     IA --> GROQ["API Groq<br/>gpt-oss-120b"]
     FE -->|"cadastro, endereço e consulta"| API
     API --> GEO["Geoapify<br/>geocodificação"]
-    IA -. "integração prevista<br/>PUT /classificacao" .- API
+    API -->|"classificação em segundo plano"| IA["ia/UrbanIA.py"]
 ```
 
-### Fluxo previsto de integração
+### Fluxo de integração
 
-Conforme `backend/CONTRATO_API.md`, o backend **não chama a IA diretamente**. O componente de IA obtém o relato, classifica-o e envia o resultado para a API:
+Ao receber um relato, o backend responde na hora e agenda a classificação pela IA em segundo plano (`app/classificador.py`). O frontend consulta a lista até o relato aparecer classificado. A rota `PUT /relatos/{id}/classificacao` continua disponível para classificações externas, como o script `ia/integrar_backend.py`.
 
 ```mermaid
 sequenceDiagram
     participant FE as Frontend
     participant API as Backend (FastAPI)
-    participant IA as Componente de IA
+    participant IA as ia/UrbanIA.py
     participant G as Groq (LLM)
     FE->>API: POST /relatos (texto + localização)
     API-->>FE: 201 · status "Recebido"
-    IA->>API: GET /relatos/{id}
+    API->>IA: classificar_relato(texto) em segundo plano
     IA->>G: Solicita classificação do texto
     G-->>IA: categoria, prioridade, setor, risco
-    IA->>API: PUT /relatos/{id}/classificacao
-    API-->>IA: 200 · status "Classificado"
-    FE->>API: GET /relatos
+    IA-->>API: classificação gravada · status "Classificado"
+    FE->>API: GET /relatos (a cada 3 s, por até 1 min)
     API-->>FE: Relatos com classificação
 ```
 
@@ -144,7 +142,7 @@ erDiagram
 | `/` | Registrar relato | Formulário de descrição e endereço; usuário escolhe um resultado geocodificado |
 | `/relatos` | Ocorrências | Lista com busca textual e filtros por categoria e prioridade |
 | `/relatos/:reportId` | Detalhe do relato | Dados do relato e resultado da análise |
-| `/mapa` | Mapa | Esboço ilustrativo com marcadores de exemplo |
+| `/mapa` | Mapa | Mapa da Grande Vitória/ES (Leaflet + OpenStreetMap) com os relatos na cor da prioridade |
 | `/painel` | Painel | Indicadores por categoria e prioridade |
 | `*` | Página não encontrada | Rota inexistente |
 
@@ -162,9 +160,7 @@ flowchart TD
 
 ### IA (`ia/`)
 
-O arquivo `ia/UrbanIA` contém um script Python de chat no terminal que conversa com o modelo `openai/gpt-oss-120b` pela API Groq (compatível com o SDK da OpenAI) e mantém o histórico da conversa em memória. A chave de acesso é lida da variável de ambiente `GROQ_API_KEY`, carregada de um arquivo `.env`, que não é versionado.
-
-Ainda não estão implementados o prompt de classificação, a saída estruturada e o envio para a API.
+O módulo `ia/UrbanIA.py` classifica o relato em categoria, prioridade, setor e risco usando o modelo `openai/gpt-oss-120b` pela API Groq. O backend o chama em segundo plano a cada relato cadastrado (desative com `AUTO_CLASSIFICAR=false`). A chave é lida de `GROQ_API_KEY`, no arquivo `ia/.env`, que não é versionado. Detalhes em [`ia/README.md`](ia/README.md).
 
 ---
 
@@ -274,11 +270,11 @@ radar-urbano-ia/
 
 - [x] Integrar o frontend com a API (cadastro e listagem de relatos).
 - [x] Buscar endereços e confirmar uma opção antes do cadastro (requer `GEOAPIFY_API_KEY`).
-- [ ] Implementar a classificação automática dos relatos via IA e o envio para `PUT /relatos/{id}/classificacao`.
+- [x] Classificar automaticamente os relatos via IA ao cadastrá-los.
 - [ ] Implementar a persistência em banco de dados (previsto: PostgreSQL + pgvector).
 - [ ] Definir autenticação e controle de acesso à rota de classificação.
 - [ ] Implementar a atualização dos status `Em andamento` e `Resolvido`.
-- [ ] Substituir o mapa ilustrativo por um mapa real da região do estudo de caso.
+- [x] Substituir o mapa ilustrativo por um mapa real da região abrangida (Grande Vitória/ES).
 
 O planejamento das Sprints até a entrega da C2 (30/10/2026) está em `docs/Sprints/`.
 

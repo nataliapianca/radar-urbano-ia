@@ -3,14 +3,20 @@ import 'leaflet/dist/leaflet.css'
 import { useEffect, useRef } from 'react'
 import { useNavigate } from 'react-router'
 import { studyRegion, tileLayer } from '../config/region'
-import { formatCoordinates, reportTitle } from '../utils/formatters'
+import {
+  analysisLabels,
+  analysisState,
+  formatCoordinates,
+  reportTitle,
+} from '../utils/formatters'
 
+// Mesmas cores sólidas das prioridades no CSS (--prio-*-solid).
 const priorityColors = {
-  Alta: '#d75551',
-  Média: '#dca547',
-  Baixa: '#4e9d73',
+  Alta: '#a8282e',
+  Média: '#b35a1b',
+  Baixa: '#26408b',
 }
-const pendingColor = '#8696ad'
+const pendingColor = '#6f766b'
 
 // O conteúdo vem dos relatos (texto do usuário): monta com textContent, nunca innerHTML.
 function popupContent(report, onOpen) {
@@ -24,7 +30,7 @@ function popupContent(report, onOpen) {
   priority.className = 'map-popup-priority'
   priority.textContent = report.analysis
     ? 'Prioridade ' + report.analysis.priority.toLowerCase()
-    : 'Sem análise'
+    : analysisLabels[analysisState(report)]
   const link = document.createElement('a')
   link.href = '/relatos/' + report.id
   link.textContent = 'Ver relato'
@@ -36,13 +42,20 @@ function popupContent(report, onOpen) {
   return root
 }
 
-export default function ReportsMap({ reports, focus }) {
+export default function ReportsMap({
+  reports,
+  focus,
+  initialView,
+  className = 'leaflet-map',
+}) {
   const containerRef = useRef(null)
   const mapRef = useRef(null)
   const layerRef = useRef(null)
   const markersRef = useRef(new Map())
   const navigate = useNavigate()
   const navigateRef = useRef(navigate)
+  // A visão inicial só é usada na criação do mapa.
+  const initialViewRef = useRef(initialView)
 
   useEffect(() => {
     navigateRef.current = navigate
@@ -50,8 +63,8 @@ export default function ReportsMap({ reports, focus }) {
 
   useEffect(() => {
     const map = L.map(containerRef.current, {
-      center: studyRegion.center,
-      zoom: studyRegion.zoom,
+      center: initialViewRef.current?.center ?? studyRegion.center,
+      zoom: initialViewRef.current?.zoom ?? studyRegion.zoom,
       scrollWheelZoom: false,
     })
     L.tileLayer(tileLayer.url, {
@@ -110,7 +123,7 @@ export default function ReportsMap({ reports, focus }) {
   return (
     <div
       ref={containerRef}
-      className="leaflet-map"
+      className={className}
       role="region"
       aria-label={'Mapa de ocorrências ' + studyRegion.inName}
     />

@@ -1,21 +1,30 @@
+import { useMemo } from 'react'
 import { Link, useLocation, useParams } from 'react-router'
 import EmptyState from '../components/EmptyState'
 import Icon from '../components/Icon'
 import PageHeader from '../components/PageHeader'
 import PriorityBadge from '../components/PriorityBadge'
+import ReportsMap from '../components/ReportsMap'
+import { useDocumentTitle } from '../hooks/useDocumentTitle'
 import { useReports } from '../hooks/useReports'
 import {
+  analysisLabels,
+  analysisState,
   displayId,
   formatCoordinates,
   formatDate,
   reportTitle,
 } from '../utils/formatters'
 
+const priorityStyles = { Alta: 'high', Média: 'medium', Baixa: 'low' }
+
 export default function ReportDetailPage() {
   const { reportId } = useParams()
   const { state } = useLocation()
   const { reports, loading, error, reload } = useReports()
   const report = reports.find((item) => item.id === reportId)
+  useDocumentTitle(report ? reportTitle(report) : 'Relato')
+  const mapReports = useMemo(() => (report ? [report] : []), [report])
 
   if (loading || error) {
     return (
@@ -25,7 +34,7 @@ export default function ReportDetailPage() {
           title={
             error ? 'Não foi possível carregar o relato' : 'Carregando relato…'
           }
-          description={error || 'Buscando as informações no servidor.'}
+          description={error || 'Buscando as informações do relato.'}
         >
           {error && (
             <button className="button secondary" type="button" onClick={reload}>
@@ -64,17 +73,28 @@ export default function ReportDetailPage() {
           <Icon name="check" size={21} />
           <div>
             <strong>Relato enviado.</strong>
-            <p>Ele foi registrado e aguarda a análise.</p>
+            <p>A análise automática costuma levar poucos segundos.</p>
           </div>
         </div>
       )}
       <PageHeader
-        eyebrow={displayId(report) + ' · ' + report.status.toUpperCase()}
         title={reportTitle(report)}
+        context={
+          <>
+            <span className="status-label">{report.status}</span>
+            {displayId(report)}
+          </>
+        }
         description="Informações do relato e resultado da análise."
       />
       <div className="details-layout">
-        <section className="card detail-card" aria-labelledby="relato-title">
+        <section
+          className={
+            'card detail-card priority-stripe ' +
+            (priorityStyles[report.analysis?.priority] || 'pending')
+          }
+          aria-labelledby="relato-title"
+        >
           <h2 id="relato-title">Sobre o relato</h2>
           <p className="detail-description">{report.description}</p>
           <div className="detail-meta">
@@ -88,11 +108,16 @@ export default function ReportDetailPage() {
                 Lat. {report.location.latitude.toFixed(5)} · Long.{' '}
                 {report.location.longitude.toFixed(5)}
               </small>
-              {report.location.attribution && (
-                <small>{report.location.attribution}</small>
-              )}
             </div>
           </div>
+          <ReportsMap
+            reports={mapReports}
+            initialView={{
+              center: [report.location.latitude, report.location.longitude],
+              zoom: 16,
+            }}
+            className="leaflet-map detail-map"
+          />
           <div className="detail-meta">
             <Icon name="clock" size={20} />
             <div>
@@ -103,7 +128,10 @@ export default function ReportDetailPage() {
             </div>
           </div>
         </section>
-        <section className="card analysis-card" aria-labelledby="analise-title">
+        <section
+          className="card analysis-card feature-card"
+          aria-labelledby="analise-title"
+        >
           <div className="analysis-heading">
             <span className="section-icon">
               <Icon name="sparkles" size={22} />
@@ -113,7 +141,7 @@ export default function ReportDetailPage() {
               <p>
                 {report.analysis
                   ? 'Classificação registrada para este relato.'
-                  : 'Situação: ' + report.status + '.'}
+                  : analysisLabels[analysisState(report)] + '.'}
               </p>
             </div>
           </div>
@@ -159,11 +187,24 @@ export default function ReportDetailPage() {
               )}
             </>
           ) : (
-            <EmptyState
-              icon="sparkles"
-              title="Análise ainda não disponível"
-              description="Categoria, prioridade, risco e setor sugerido aparecerão aqui quando o relato for classificado."
-            />
+            analysisState(report) === 'late' ? (
+              <EmptyState
+                icon="info"
+                title="A análise automática não foi concluída"
+                description="Seu relato foi registrado normalmente e continua disponível para a equipe. A classificação aparecerá aqui quando for feita."
+              />
+            ) : (
+              <div className="analysis-pending" role="status">
+                <span className="analysis-spinner" aria-hidden="true" />
+                <div>
+                  <strong>Analisando o relato…</strong>
+                  <p>
+                    A categoria, a prioridade, o risco e o setor sugerido
+                    aparecem aqui em instantes.
+                  </p>
+                </div>
+              </div>
+            )
           )}
         </section>
       </div>

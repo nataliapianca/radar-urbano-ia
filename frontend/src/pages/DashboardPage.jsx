@@ -2,52 +2,102 @@ import { Link } from 'react-router'
 import Icon from '../components/Icon'
 import PageHeader from '../components/PageHeader'
 import PriorityBadge from '../components/PriorityBadge'
-import { categories, priorities } from '../data/categories'
+import { studyRegion } from '../config/region'
+import { categories, priorities, statuses } from '../data/categories'
+import { useDocumentTitle } from '../hooks/useDocumentTitle'
 import { useReports } from '../hooks/useReports'
+import { municipalityOf } from '../utils/formatters'
+
+const OTHER_PLACE = 'Endereço não identificado'
+
+function BarChart({ items }) {
+  const max = Math.max(1, ...items.map((item) => item.count))
+  return (
+    <ul className="category-chart">
+      {items.map(({ label, count }) => (
+        <li key={label}>
+          <div>
+            <span>{label}</span>
+            <strong>{count}</strong>
+          </div>
+          <div className="chart-track" aria-hidden="true">
+            <span style={{ width: (count / max) * 100 + '%' }} />
+          </div>
+        </li>
+      ))}
+    </ul>
+  )
+}
 
 export default function DashboardPage() {
-  const { reports, error } = useReports()
+  const { reports, error, updatedAt } = useReports()
+  useDocumentTitle('Painel')
   const analyzed = reports.filter((report) => report.analysis)
   const categoryCounts = categories.map((category) => ({
-    category,
+    label: category,
     count: analyzed.filter((report) => report.analysis.category === category)
       .length,
   }))
-  const maxCount = Math.max(1, ...categoryCounts.map((item) => item.count))
   const highCount = analyzed.filter(
     (report) => report.analysis.priority === 'Alta',
   ).length
   const represented = categoryCounts.filter((item) => item.count > 0).length
+
+  const byMunicipality = new Map(
+    studyRegion.municipalities.map((name) => [name, 0]),
+  )
+  for (const report of reports) {
+    const name = municipalityOf(report, studyRegion.municipalities) || OTHER_PLACE
+    byMunicipality.set(name, (byMunicipality.get(name) || 0) + 1)
+  }
+  const municipalityCounts = [...byMunicipality]
+    .filter(([label, count]) => label !== OTHER_PLACE || count > 0)
+    .map(([label, count]) => ({ label, count }))
+
+  const statusCounts = statuses.map((status) => ({
+    label: status,
+    count: reports.filter((report) => report.status === status).length,
+  }))
+
   const statistics = [
     {
       label: 'Relatos registrados',
       value: reports.length,
-      icon: 'list',
-      hint: 'Total recebido pelo servidor',
+      stripe: 'stripe-brand',
+      hint: 'Total de relatos recebidos',
     },
     {
       label: 'Relatos com prioridade alta',
       value: highCount,
-      icon: 'shield',
+      stripe: 'high',
       hint: 'Entre os relatos classificados',
     },
     {
       label: 'Categorias representadas',
       value: represented + ' / ' + categories.length,
-      icon: 'grid',
-      hint: 'Categorias previstas no relatório',
+      stripe: 'stripe-accent',
+      hint: 'Categorias com ao menos um relato',
     },
   ]
 
   return (
     <>
       <PageHeader
-        eyebrow="VISÃO ADMINISTRATIVA"
+        context={
+          updatedAt &&
+          'Atualizado às ' +
+            updatedAt.toLocaleTimeString('pt-BR', {
+              hour: '2-digit',
+              minute: '2-digit',
+            })
+        }
         title="Painel de ocorrências"
-        description="Estrutura inicial dos indicadores para acompanhar a distribuição dos relatos. Os números vêm dos relatos registrados no servidor."
-      >
-        <span className="outline-pill">Esboço</span>
-      </PageHeader>
+        description={
+          'Indicadores dos relatos registrados ' +
+          studyRegion.inName +
+          ', por categoria, prioridade, município e situação.'
+        }
+      />
       {error && (
         <p className="form-alert" role="alert">
           Não foi possível carregar os relatos: {error}
@@ -55,15 +105,15 @@ export default function DashboardPage() {
       )}
       <div className="statistics-grid">
         {statistics.map((item) => (
-          <section className="card statistic-card" key={item.label}>
+          <section
+            className={'card statistic-card priority-stripe ' + item.stripe}
+            key={item.label}
+          >
             <div>
               <p>{item.label}</p>
               <strong>{item.value}</strong>
               <span>{item.hint}</span>
             </div>
-            <span className="category-icon">
-              <Icon name={item.icon} size={23} />
-            </span>
           </section>
         ))}
       </div>
@@ -75,21 +125,9 @@ export default function DashboardPage() {
               <p>Distribuição dos relatos classificados.</p>
             </div>
           </div>
-          <ul className="category-chart">
-            {categoryCounts.map(({ category, count }) => (
-              <li key={category}>
-                <div>
-                  <span>{category}</span>
-                  <strong>{count}</strong>
-                </div>
-                <div className="chart-track" aria-hidden="true">
-                  <span style={{ width: (count / maxCount) * 100 + '%' }} />
-                </div>
-              </li>
-            ))}
-          </ul>
+          <BarChart items={categoryCounts} />
         </section>
-        <section className="card chart-card">
+        <section className="card chart-card feature-card">
           <div className="section-heading">
             <div>
               <h2>Distribuição de prioridades</h2>
@@ -115,8 +153,8 @@ export default function DashboardPage() {
             <p>
               {reports.length - analyzed.length}{' '}
               {reports.length - analyzed.length === 1
-                ? 'relato sem análise.'
-                : 'relatos sem análise.'}
+                ? 'relato aguardando análise.'
+                : 'relatos aguardando análise.'}
             </p>
           </div>
           <Link className="text-link" to="/relatos">
@@ -125,29 +163,24 @@ export default function DashboardPage() {
           </Link>
         </section>
       </div>
-      <div className="future-panels">
-        <section className="card future-panel">
-          <span className="section-icon">
-            <Icon name="map" size={22} />
-          </span>
-          <div>
-            <h2>Indicadores por região</h2>
-            <p>Espaço reservado para o recorte do estudo de caso.</p>
-            <span className="outline-pill">Região a definir</span>
+      <div className="dashboard-layout">
+        <section className="card chart-card">
+          <div className="section-heading">
+            <div>
+              <h2>Relatos por município</h2>
+              <p>Municípios da região, conforme o endereço confirmado.</p>
+            </div>
           </div>
+          <BarChart items={municipalityCounts} />
         </section>
-        <section className="card future-panel">
-          <span className="section-icon">
-            <Icon name="clock" size={22} />
-          </span>
-          <div>
-            <h2>Acompanhamento por situação</h2>
-            <p>
-              Espaço reservado para as situações das ocorrências, que ainda
-              serão definidas.
-            </p>
-            <span className="outline-pill">Estrutura prevista</span>
+        <section className="card chart-card">
+          <div className="section-heading">
+            <div>
+              <h2>Relatos por situação</h2>
+              <p>Etapa em que cada relato se encontra.</p>
+            </div>
           </div>
+          <BarChart items={statusCounts} />
         </section>
       </div>
     </>
