@@ -90,9 +90,23 @@ Use o menu para navegar:
 
 As telas que dependem da API mostram um aviso de carregamento e, se o serviço estiver indisponível, uma mensagem com o botão **Tentar novamente**.
 
+## Publicação
+
+1. Defina as variáveis no serviço de deploy **antes do build**, porque o Vite as incorpora ao código gerado:
+   - `VITE_API_URL`: URL pública da API.
+   - `VITE_MODO_DEMO`: `false` (ou não defina) na versão publicada.
+2. Na pasta `frontend`, rode `npm ci` e depois `npm run build`.
+3. Publique o conteúdo da pasta `frontend/dist`.
+4. Configure o serviço para responder qualquer rota com o `index.html`. As telas usam rotas do navegador (`/relatos`, `/mapa`, `/painel`); sem esse redirecionamento, abrir ou recarregar uma delas diretamente retorna erro 404.
+5. A URL pública do frontend precisa estar liberada em `CORS_ORIGINS` no backend.
+
 ## Classificação pela IA
 
-Ao cadastrar um relato, o backend pede a classificação à IA em segundo plano. O frontend consulta a lista a cada 3 segundos, por até 1 minuto, até o relato aparecer classificado. Sem a chave do Groq (`GROQ_API_KEY` em `ia/.env`), o relato continua como `Recebido`, sem análise. Nesse caso, dá para classificá-lo manualmente em `PUT /relatos/{relato_id}/classificacao` na documentação da API (http://127.0.0.1:8000/docs).
+Ao cadastrar um relato, o backend pede a classificação à IA em segundo plano. O frontend consulta a lista a cada 3 segundos, por até 1 minuto, até o relato aparecer classificado.
+
+Enquanto não há classificação, o relato aparece como **Em análise**. Se ela não chegar em 45 segundos, as telas passam a mostrar **Análise não concluída**, informando que o relato foi registrado e continua disponível para a equipe. O backend não informa quando a IA falha, por isso esse prazo é definido no frontend (`analysisState`, em `src/utils/formatters.js`).
+
+Sem a chave do Groq (`GROQ_API_KEY` em `ia/.env`), o relato continua como `Recebido`, sem análise. Nesse caso, dá para classificá-lo manualmente em `PUT /relatos/{relato_id}/classificacao` na documentação da API (http://127.0.0.1:8000/docs).
 
 ## Limitações
 
