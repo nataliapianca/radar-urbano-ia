@@ -81,7 +81,7 @@ Use o menu para navegar:
 - **Registrar relato** (`/`): formulário com a descrição e a localização. Todos os campos são obrigatórios: descrição (de 10 a 5000 caracteres), latitude (de -90 a 90) e longitude (de -180 a 180). O botão **Usar exemplo** preenche um relato de teste. Após o envio, abre o detalhe do relato criado.
 - **Ocorrências** (`/relatos`): lista dos relatos registrados, do mais recente para o mais antigo, com busca por texto e filtros por categoria e prioridade.
 - **Detalhes** (`/relatos/:reportId`): botão **Ver relato** na lista. Mostra a descrição, as coordenadas, a data, a situação do relato (`Recebido`, `Classificado`...) e, quando existir, o resultado da análise.
-- **Mapa** (`/mapa`): mapa real (Leaflet + OpenStreetMap) centrado na região de estudo, com um marcador por relato na cor da prioridade (cinza = sem análise). Clicar no marcador abre um resumo com link para o relato; na lista ao lado, **Localizar no mapa** centraliza o relato. Relatos fora da região são contados no topo do mapa.
+- **Mapa** (`/mapa`): mapa real (Leaflet + OpenStreetMap) centrado na região abrangida pelo projeto, a **Grande Vitória/ES** (Vitória, Vila Velha, Serra, Cariacica, Viana, Guarapari e Fundão), com um marcador por relato na cor da prioridade (cinza = sem análise). Clicar no marcador abre um resumo com link para o relato; na lista ao lado, **Localizar no mapa** centraliza o relato. Relatos fora da Grande Vitória são contados no topo do mapa.
 - **Painel** (`/painel`): indicadores calculados a partir dos relatos carregados (total, prioridade alta, categorias e distribuição por prioridade).
 
 As telas que dependem da API mostram um aviso de carregamento e, se o serviço estiver indisponível, uma mensagem com o botão **Tentar novamente**.
@@ -110,5 +110,5 @@ Nenhum componente envia classificação ainda, então os relatos novos aparecem 
 - A localização é informada por **latitude e longitude obrigatórias**, que é o que a API exige hoje. O campo de endereço ou ponto de referência foi retirado do formulário e voltará quando o backend o aceitar.
 - A classificação (categoria, prioridade, risco e setor) depende da integração com a IA, que ainda não envia resultados ao backend.
 - O backend ainda não usa banco de dados: guarda os relatos em memória, e reiniciar o servidor apaga todos eles.
-- A região de estudo (Vitória/ES) é provisória até a definição do P21. As imagens do mapa vêm dos servidores do OpenStreetMap, adequados a desenvolvimento e demonstração; em produção, troque por um provedor de mapas em `src/config/region.js`.
+- As imagens do mapa vêm dos servidores do OpenStreetMap, adequados a desenvolvimento e demonstração; em produção, troque por um provedor de mapas em `src/config/region.js`.
 - Ainda não há autenticação, envio de fotos, busca de endereço, nem atualização da situação do relato (`Em andamento` e `Resolvido`).

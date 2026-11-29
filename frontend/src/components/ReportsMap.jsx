@@ -112,7 +112,7 @@ export default function ReportsMap({ reports, focus }) {
       ref={containerRef}
       className="leaflet-map"
       role="region"
-      aria-label={'Mapa de ocorrências em ' + studyRegion.name}
+      aria-label={'Mapa de ocorrências ' + studyRegion.inName}
     />
   )
 }

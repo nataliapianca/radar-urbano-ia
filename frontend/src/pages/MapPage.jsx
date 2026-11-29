@@ -29,8 +29,8 @@ export default function MapPage() {
         eyebrow="VISÃO DO TERRITÓRIO"
         title="Mapa de ocorrências"
         description={
-          'Veja onde estão os problemas relatados em ' +
-          studyRegion.name +
+          'Veja onde estão os problemas relatados ' +
+          studyRegion.inName +
           '. As cores indicam a prioridade definida na análise.'
         }
       />

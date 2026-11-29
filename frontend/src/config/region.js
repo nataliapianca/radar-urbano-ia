@@ -1,13 +1,16 @@
-// Região de estudo exibida no mapa. Provisória até a definição do P21:
-// para trocar de região, altere apenas este objeto.
+// Região abrangida pelo projeto: Grande Vitória (ES), formada pelos municípios
+// de Vitória, Vila Velha, Serra, Cariacica, Viana, Guarapari e Fundão.
+// Para trocar de região, altere apenas este objeto.
 export const studyRegion = {
-  name: 'Vitória/ES',
-  center: [-20.2976, -40.2958],
-  zoom: 13,
-  // Limites aproximados do município: [sudoeste, nordeste].
+  name: 'Grande Vitória/ES',
+  // Nome com a preposição correta, para frases como "relatados na Grande Vitória/ES".
+  inName: 'na Grande Vitória/ES',
+  center: [-20.3, -40.33],
+  zoom: 11,
+  // Limites aproximados da região metropolitana: [sudoeste, nordeste].
   bounds: [
-    [-20.323, -40.365],
-    [-20.225, -40.22],
+    [-20.87, -40.8],
+    [-19.78, -40.05],
   ],
 }
 
