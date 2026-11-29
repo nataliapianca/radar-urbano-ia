@@ -98,6 +98,13 @@ export default function RegisterPage() {
     }
   }
 
+  // Enter no campo de endereço busca o local em vez de enviar o formulário.
+  function searchOnEnter(event) {
+    if (event.key !== 'Enter' || event.nativeEvent.isComposing) return
+    event.preventDefault()
+    if (!searchingAddress) findAddress()
+  }
+
   async function submit(event) {
     event.preventDefault()
     if (submitting) return
@@ -206,6 +213,7 @@ export default function RegisterPage() {
                   ref={addressRef}
                   value={form.address}
                   onChange={updateField}
+                  onKeyDown={searchOnEnter}
                   aria-invalid={Boolean(errors.address || addressError)}
                   aria-describedby="endereco-ajuda"
                   placeholder="Rua, número, bairro, cidade e estado"
