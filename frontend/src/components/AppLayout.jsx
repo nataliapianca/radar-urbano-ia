@@ -1,5 +1,6 @@
 import { useEffect, useRef } from 'react'
 import { Link, NavLink, Outlet, useLocation } from 'react-router'
+import { studyRegion } from '../config/region'
 import Icon from './Icon'
 
 const navigation = [
@@ -66,10 +67,10 @@ export default function AppLayout() {
       <div className="demo-notice">
         <div className="container">
           <Icon name="info" size={17} />
-          <span>Protótipo conectado ao backend. A análise por IA ainda não está integrada.</span>
+          <span>Protótipo em desenvolvimento.</span>
           <span className="study-region">
             <Icon name="pin" size={15} />
-            Região a definir
+            {studyRegion.name}
           </span>
         </div>
       </div>
