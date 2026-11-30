@@ -1,0 +1,144 @@
+# Sprint 7 — Integração, Segurança e Publicação da Aplicação
+
+**Período:** 23/11/2026 a 27/11/2026
+
+**Objetivo:** Consolidar a integração dos componentes da plataforma, implementar melhorias de segurança, validar a persistência dos dados no PostgreSQL e realizar a publicação inicial do frontend e backend.
+
+## 1. Objetivo da Sprint
+
+Nesta Sprint, o foco será avançar na consolidação técnica da plataforma, garantindo que os componentes desenvolvidos estejam integrados e preparados para utilização em um ambiente publicado.
+
+Serão realizadas melhorias no tratamento de falhas, proteção das rotas de classificação, revisão da experiência de utilização, avaliação da inteligência artificial e execução de testes integrados.
+
+Também será realizada a publicação inicial da aplicação, permitindo validar seu funcionamento fora do ambiente local de desenvolvimento.
+
+## 2. Pacotes planejados
+
+### P26 — Tratamento de falhas na comunicação com banco de dados e IA
+**Responsável:** Frente 1 — Backend/API
+
+- Implementar tratamento de falhas na comunicação com o PostgreSQL.
+- Tratar indisponibilidade ou erros retornados pelo serviço de IA.
+- Padronizar as respostas de erro da API.
+- Evitar interrupções inesperadas no fluxo de cadastro.
+- Garantir maior estabilidade no processamento dos relatos.
+
+### P27 — Proteção das rotas de classificação
+**Responsável:** Frente 1 — Backend/API
+
+- Revisar as rotas responsáveis pela classificação dos relatos.
+- Evitar a exposição de credenciais e informações sensíveis.
+- Implementar validações para as requisições recebidas.
+- Revisar as permissões e os controles de acesso necessários.
+- Documentar as medidas de proteção implementadas.
+
+### P28 — Revisão do fluxo de cadastro e consulta de relatos
+**Responsável:** Frente 2 — Frontend
+
+- Revisar o fluxo de cadastro de novos relatos.
+- Validar a comunicação com os endpoints do backend.
+- Revisar a apresentação das informações classificadas.
+- Garantir o funcionamento da consulta dos relatos armazenados.
+- Corrigir inconsistências na navegação entre as funcionalidades.
+
+### P29 — Melhorias de usabilidade e responsividade
+**Responsável:** Frente 2 — Frontend
+
+- Melhorar a organização visual das telas.
+- Ajustar a interface para diferentes tamanhos de dispositivos.
+- Revisar a disposição dos componentes.
+- Melhorar a apresentação dos dados e indicadores.
+- Corrigir problemas de usabilidade identificados durante os testes.
+
+### P30 — Ajuste do prompt e nova avaliação da IA
+**Responsável:** Frente 3 — IA
+
+- Revisar o prompt utilizado na classificação dos relatos.
+- Realizar ajustes com base nos erros identificados anteriormente.
+- Testar diferentes exemplos de problemas urbanos.
+- Verificar a consistência das categorias, prioridades e setores.
+- Comparar os resultados obtidos com as avaliações anteriores.
+
+### P31 — Documentação dos riscos e limitações da inteligência artificial
+**Responsável:** Frente 3 — IA
+
+- Identificar limitações do processo de classificação.
+- Documentar possíveis erros e inconsistências nas respostas.
+- Registrar situações em que a IA pode apresentar classificações inadequadas.
+- Documentar a necessidade de validação humana quando aplicável.
+- Apresentar os cuidados necessários na utilização dos resultados gerados.
+
+### P32 — Testes de persistência no PostgreSQL
+**Responsável:** Frente 4 — Testes e Avaliação
+
+- Testar a gravação de novos relatos no banco de dados.
+- Validar a recuperação das informações armazenadas.
+- Verificar a integridade dos registros.
+- Testar a atualização dos dados, quando aplicável.
+- Registrar possíveis falhas de persistência.
+
+### P33 — Testes integrados do sistema
+**Responsável:** Frente 4 — Testes e Avaliação
+
+- Executar testes envolvendo frontend, backend, IA e PostgreSQL.
+- Validar o fluxo completo de cadastro e consulta.
+- Verificar o funcionamento da classificação automática.
+- Testar cenários de erro e indisponibilidade de serviços.
+- Registrar os resultados dos testes integrados.
+
+### P34 — Publicação do frontend e backend
+**Responsável:** Frente 6 — Integração e Documentação
+
+- Preparar o frontend para publicação.
+- Preparar o backend para execução em ambiente de produção.
+- Configurar as variáveis de ambiente necessárias.
+- Realizar a publicação dos componentes da aplicação.
+- Validar a comunicação entre frontend e backend publicados.
+- Documentar os procedimentos de implantação.
+
+### P35 — Revisão das dependências e integração entre as frentes
+**Responsável:** Frente 5 — Product Owner
+
+- Acompanhar as dependências entre os pacotes da Sprint.
+- Identificar atividades bloqueadas ou com atrasos.
+- Verificar a integração das entregas realizadas pelas frentes.
+- Revisar os critérios de aceitação.
+- Organizar as pendências que deverão ser tratadas na Sprint 8.
+
+## 3. Distribuição dos pacotes por frente
+
+| Frente | Pacotes |
+|---|---|
+| Frente 1 — Backend/API | P26 e P27 |
+| Frente 2 — Frontend | P28 e P29 |
+| Frente 3 — IA | P30 e P31 |
+| Frente 4 — Testes e Avaliação | P32 e P33 |
+| Frente 5 — Product Owner | P35 |
+| Frente 6 — Integração e Documentação | P34 |
+
+## 4. Critérios de conclusão
+
+Ao final da Sprint, espera-se alcançar os seguintes resultados:
+
+- [ ] Tratamento das principais falhas de comunicação implementado.
+- [ ] Rotas de classificação revisadas e protegidas conforme os requisitos do projeto.
+- [ ] Fluxos de cadastro e consulta revisados.
+- [ ] Melhorias de usabilidade e responsividade implementadas.
+- [ ] Prompt da IA revisado e avaliado.
+- [ ] Riscos e limitações da IA documentados.
+- [ ] Testes de persistência no PostgreSQL executados.
+- [ ] Testes integrados realizados e documentados.
+- [ ] Frontend e backend publicados em ambiente acessível.
+- [ ] Pendências para a Sprint 8 identificadas e priorizadas.
+
+## 5. Atuação do Product Owner
+
+Durante esta Sprint, o Product Owner será responsável por acompanhar a integração entre as frentes, monitorar os impedimentos e verificar se as entregas atendem aos requisitos estabelecidos para o C3.
+
+Também deverá acompanhar a publicação da aplicação, validar o funcionamento das principais funcionalidades e organizar as pendências para a etapa final do projeto.
+
+## 6. Resultado esperado
+
+Ao final da Sprint 7, espera-se possuir a aplicação publicada, com frontend e backend integrados, persistência de dados validada e melhorias de segurança e usabilidade implementadas.
+
+Essa etapa será fundamental para garantir que o sistema esteja preparado para a validação final, organização das evidências e apresentação dos resultados na Sprint 8.
