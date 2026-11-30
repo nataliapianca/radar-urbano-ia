@@ -1,0 +1,164 @@
+# Sprint 8 — Validação Final e Entrega do C3
+
+**Período:** 30/11/2026 a 04/12/2026
+
+**Objetivo:** Realizar a validação final da plataforma, consolidar os resultados dos testes, revisar a documentação técnica, organizar as evidências do desenvolvimento e preparar a apresentação e entrega final do projeto.
+
+## 1. Objetivo da Sprint
+
+Esta Sprint representa a etapa final do desenvolvimento da plataforma, tendo como foco garantir que todas as funcionalidades previstas para o C3 estejam devidamente implementadas, testadas e documentadas.
+
+Serão realizadas revisões finais do sistema, avaliação dos resultados da inteligência artificial, verificação das funcionalidades do mapa, organização das evidências e documentação dos aspectos relacionados à segurança e privacidade.
+
+Também serão preparados o roteiro e o vídeo de apresentação, além da conferência final dos requisitos e entregáveis solicitados para a conclusão do projeto.
+
+## 2. Pacotes planejados
+
+### P36 — Revisão da suíte de testes
+**Responsável:** Frente 4 — Testes e Avaliação
+
+- Revisar os testes unitários e integrados existentes.
+- Verificar a cobertura dos principais fluxos da aplicação.
+- Executar novamente os testes após as últimas correções.
+- Identificar possíveis falhas ainda existentes.
+- Consolidar os resultados da execução dos testes.
+
+### P37 — Organização das evidências da avaliação da IA
+**Responsável:** Frente 4 — Testes e Avaliação
+
+- Consolidar os resultados obtidos nos testes de classificação.
+- Organizar os exemplos utilizados na avaliação.
+- Apresentar os indicadores de desempenho obtidos.
+- Registrar erros, limitações e inconsistências identificadas.
+- Preparar evidências que demonstrem a qualidade e as limitações da classificação.
+
+### P38 — Revisão final do mapa e das telas da aplicação
+**Responsável:** Frente 2 — Frontend
+
+- Revisar o funcionamento do mapa e a apresentação dos relatos.
+- Validar a exibição das informações geográficas.
+- Corrigir problemas visuais e funcionais.
+- Revisar a navegação entre as telas.
+- Garantir a consistência das informações apresentadas.
+
+### P39 — Monitoramento do consumo e custos da inteligência artificial
+**Responsável:** Frente 3 — IA
+
+- Verificar o consumo da API utilizada pela aplicação.
+- Identificar possíveis limitações de utilização e cotas disponíveis.
+- Documentar os custos ou limites associados ao serviço.
+- Avaliar oportunidades de otimização das requisições.
+- Registrar recomendações para a continuidade do projeto.
+
+### P40 — Revisão da arquitetura e do README
+**Responsável:** Frente 6 — Integração e Documentação
+
+- Revisar a documentação da arquitetura do sistema.
+- Atualizar o README principal.
+- Conferir as instruções de instalação e execução.
+- Atualizar informações sobre tecnologias e componentes utilizados.
+- Garantir que a documentação esteja alinhada à versão final publicada.
+
+### P41 — Documentação de segurança e privacidade
+**Responsável:** Frente 6 — Integração e Documentação
+
+- Documentar os cuidados relacionados à proteção dos dados.
+- Registrar as medidas adotadas para proteção de informações sensíveis.
+- Documentar os aspectos de privacidade relacionados aos relatos.
+- Registrar os cuidados necessários em relação à LGPD.
+- Apresentar as limitações e recomendações de segurança do sistema.
+
+### P42 — Organização das evidências do C3
+**Responsável:** Frente 6 — Integração e Documentação
+
+- Organizar capturas de tela das funcionalidades implementadas.
+- Reunir evidências dos testes realizados.
+- Organizar registros da publicação da aplicação.
+- Separar documentos técnicos e resultados obtidos.
+- Preparar os materiais necessários para comprovação das entregas.
+
+### P43 — Revisão final do produto
+**Responsável:** Frente 5 — Product Owner
+
+- Revisar os requisitos definidos para o C3.
+- Verificar se as funcionalidades previstas foram implementadas.
+- Identificar possíveis pendências.
+- Validar os critérios de aceitação do produto.
+- Realizar a conferência final do backlog e das entregas.
+
+### P44 — Conferência das contribuições no GitHub
+**Responsável:** Frente 5 — Product Owner
+
+- Revisar a organização do repositório.
+- Conferir commits, branches e pull requests.
+- Verificar a documentação e os arquivos entregues.
+- Organizar o histórico de desenvolvimento.
+- Conferir se as contribuições dos integrantes estão devidamente registradas.
+
+### P45 — Preparação do roteiro e planejamento do vídeo final
+**Responsável:** Frente 5 — Product Owner
+
+- Definir a estrutura da apresentação final.
+- Organizar a sequência de demonstração das funcionalidades.
+- Preparar a explicação das tecnologias utilizadas.
+- Selecionar exemplos para demonstrar o funcionamento da plataforma.
+- Alinhar a participação dos integrantes na apresentação.
+
+### P46 — Gravação e publicação do vídeo de demonstração do C3
+**Responsável:** Frente 6 — Integração e Documentação
+
+- Gravar a apresentação final da plataforma.
+- Demonstrar as principais funcionalidades implementadas.
+- Apresentar o funcionamento do cadastro, classificação e consulta dos relatos.
+- Demonstrar os recursos geográficos disponíveis.
+- Apresentar os resultados dos testes e da avaliação da IA.
+- Revisar e disponibilizar o vídeo conforme os requisitos da entrega.
+
+### P47 — Conferência e entrega final do C3
+**Responsável:** Frente 5 — Product Owner
+
+- Conferir todos os requisitos e entregáveis solicitados.
+- Verificar a disponibilidade da aplicação publicada.
+- Conferir a documentação e as evidências organizadas.
+- Validar a entrega do vídeo final.
+- Garantir que os materiais estejam organizados e disponíveis para avaliação.
+- Realizar a conferência final antes do encerramento do projeto.
+
+## 3. Distribuição dos pacotes por frente
+
+| Frente | Pacotes |
+|---|---|
+| Frente 1 — Backend/API | Apoio à correção de possíveis falhas identificadas |
+| Frente 2 — Frontend | P38 |
+| Frente 3 — IA | P39 |
+| Frente 4 — Testes e Avaliação | P36 e P37 |
+| Frente 5 — Product Owner | P43, P44, P45 e P47 |
+| Frente 6 — Integração e Documentação | P40, P41, P42 e P46 |
+
+## 4. Critérios de conclusão
+
+Ao final da Sprint, espera-se alcançar os seguintes resultados:
+
+- [ ] Suíte de testes revisada e executada.
+- [ ] Resultados da avaliação da IA consolidados.
+- [ ] Mapa e telas da aplicação revisados.
+- [ ] Consumo e limitações do serviço de IA documentados.
+- [ ] Arquitetura e README atualizados.
+- [ ] Documentação de segurança e privacidade organizada.
+- [ ] Evidências do desenvolvimento reunidas.
+- [ ] Requisitos do C3 revisados e validados.
+- [ ] Contribuições no GitHub conferidas.
+- [ ] Vídeo final gravado e publicado.
+- [ ] Entregáveis finais conferidos e disponibilizados até 04/12/2026.
+
+## 5. Atuação do Product Owner
+
+Durante esta Sprint, o Product Owner será responsável por conduzir a validação final do produto, verificar o cumprimento dos requisitos estabelecidos e coordenar a organização dos entregáveis.
+
+Também deverá acompanhar a preparação da apresentação final, conferir o histórico de contribuições no GitHub e garantir que a documentação, as evidências, a aplicação publicada e o vídeo estejam disponíveis para avaliação.
+
+## 6. Resultado esperado
+
+Ao final da Sprint 8, espera-se entregar a versão final da plataforma, com suas funcionalidades implementadas, aplicação publicada, testes executados, documentação atualizada e evidências organizadas.
+
+A entrega do C3 representará a conclusão do ciclo de desenvolvimento do projeto, demonstrando a evolução da plataforma desde o MVP inicial até uma solução mais estruturada para registro, classificação e visualização de problemas urbanos.
