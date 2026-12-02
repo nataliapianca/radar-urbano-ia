@@ -14,6 +14,8 @@ os.environ["USE_MOCK"] = "true"
 # Os testes classificam pelo PUT; a classificação automática em segundo plano fica desligada.
 os.environ["AUTO_CLASSIFICAR"] = "false"
 os.environ.pop("GEOAPIFY_API_KEY", None)
+# Vazio (e não ausente) para o backend/.env local não apontar os testes para o banco real.
+os.environ["DATABASE_URL"] = ""
 
 import pytest
 from fastapi.testclient import TestClient

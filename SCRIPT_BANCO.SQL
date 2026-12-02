@@ -39,7 +39,8 @@ CREATE TABLE relato (
     texto             varchar(5000)     NOT NULL,
     latitude          double precision  NOT NULL,
     longitude         double precision  NOT NULL,
-    referencia_local  text              NULL,        -- pendente de definição
+    referencia_local  text              NULL,        -- endereço confirmado (localizacao.endereco)
+    atribuicao        varchar(300)      NULL,        -- crédito do geocodificador (localizacao.atribuicao)
     status_id         smallint          NOT NULL,
     criado_em         timestamptz       NOT NULL DEFAULT now(),
     CONSTRAINT ck_relato_texto_tamanho CHECK (char_length(texto) BETWEEN 10 AND 5000),

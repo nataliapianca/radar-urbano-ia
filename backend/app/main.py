@@ -1,5 +1,9 @@
 import os
+from contextlib import asynccontextmanager
+from pathlib import Path
 from uuid import UUID
+
+from dotenv import load_dotenv
 
 from fastapi import BackgroundTasks, FastAPI, HTTPException, Request
 from fastapi.middleware.cors import CORSMiddleware
@@ -16,10 +20,31 @@ from app.schemas.relatos import (
 )
 
 
+# Lê backend/.env (DATABASE_URL, GEOAPIFY_API_KEY...). Não sobrescreve variáveis já definidas.
+load_dotenv(Path(__file__).resolve().parents[1] / ".env")
+
+
+def criar_repositorio():
+    """PostgreSQL quando DATABASE_URL está definida; senão, memória (útil para testes)."""
+    url = os.getenv("DATABASE_URL", "").strip()
+    if not url:
+        return RepositorioRelatos()
+    from app.repositorio_postgres import RepositorioPostgres
+    return RepositorioPostgres(url, modelo_ia=os.getenv("MODELO_IA", "openai/gpt-oss-120b"))
+
+
 def criar_app() -> FastAPI:
-    app = FastAPI(title="Radar Urbano IA", version="0.2.0",
-                  description="API para registro e classificação de problemas urbanos")
-    app.state.repositorio = RepositorioRelatos()
+    @asynccontextmanager
+    async def ciclo_de_vida(app: FastAPI):
+        yield
+        fechar = getattr(app.state.repositorio, "fechar", None)
+        if fechar:
+            fechar()
+
+    app = FastAPI(title="Radar Urbano IA", version="0.3.0",
+                  description="API para registro e classificação de problemas urbanos",
+                  lifespan=ciclo_de_vida)
+    app.state.repositorio = criar_repositorio()
     auto_classificar = os.getenv("AUTO_CLASSIFICAR", "true").strip().lower() == "true"
     origens = os.getenv("CORS_ORIGINS", "http://localhost:5173,http://127.0.0.1:5173")
     app.add_middleware(
