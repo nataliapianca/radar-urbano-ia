@@ -158,10 +158,6 @@ export default function ReportDetailPage() {
                   <PriorityBadge priority={report.analysis.priority} />
                 </div>
               </div>
-              <p className="analysis-disclaimer" role="note">
-                Esta análise é uma sugestão automatizada, não confirma a gravidade
-                nem substitui a avaliação da equipe.
-              </p>
               <div className="analysis-item">
                 <Icon name="shield" size={20} />
                 <div>
