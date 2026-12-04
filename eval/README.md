@@ -93,3 +93,34 @@ comparar execuções (por exemplo, antes e depois de mudar o prompt) usando o `-
 > Execuções em modo `mock` devolvem sempre "Iluminação / Média" e servem apenas
 > para validar o harness; o relatório traz um aviso. Use o modo `groq` para os
 > números da apresentação.
+
+## Interpretação, segurança e custos
+
+Cada execução registra a versão e o SHA-256 do prompt, chamadas estimadas e
+tokens reportados pelo provedor quando disponíveis. Se o SDK não informar uso
+por chamada, o relatório marca uma estimativa grosseira de entrada
+(`caracteres/4`); ela não inclui tokens do prompt, resposta nem retries. Uma
+avaliação completa faz uma chamada lógica por relato, podendo haver retries do
+SDK, e pode encontrar limites de taxa. Preços e cotas dependem do modelo e do
+plano vigente do Groq; consulte o painel do provedor. Na consulta de 04/12/2026,
+a documentação do Groq lista para `openai/gpt-oss-120b` no plano Developer os
+limites-base de 30 RPM, 1.000 RPD, 8.000 TPM e 200.000 TPD; os limites exatos
+da organização podem variar. O preço publicado é US$ 0,15 por milhão de tokens
+de entrada, US$ 0,075 por milhão de entrada em cache e US$ 0,60 por milhão de
+tokens de saída. Esses valores podem mudar. Consulte [limites do Groq](https://console.groq.com/docs/rate-limits)
+e [preço e limites do modelo](https://console.groq.com/docs/model/openai/gpt-oss-120b).
+O harness não calcula custo monetário nem fixa cotas.
+
+O dataset é pequeno, regional e rotulado pela equipe. Casos ambíguos admitem
+leituras diferentes; os rótulos não são verdade absoluta. Métricas podem
+refletir vieses de linguagem, localização, relatos incompletos e decisões de
+rotulagem, e não garantem desempenho em produção. Revise divergências,
+principalmente casos ambíguos e prioridades superestimadas. Classificação é
+sugestão automatizada, pode errar e não substitui triagem humana ou emergência.
+
+Relatos são entrada não confiável. O código envia o relato como uma string em
+um campo JSON dedicado, e o prompt manda ignorar
+comandos embutidos, mudança de papel e classificações sugeridas pelo autor.
+Isso reduz, mas não elimina, prompt injection. Schema e validação garantem o
+formato permitido, não a veracidade semântica. Não coloque segredos no prompt;
+revise os resultados antes de usá-los.

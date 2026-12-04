@@ -35,7 +35,7 @@ export default function ReportCard({ report }) {
           size={16}
         />
         {analysis
-          ? analysis.category + ' · prioridade ' + analysis.priority.toLowerCase()
+          ? 'Sugestão: ' + analysis.category + ' · prioridade ' + analysis.priority.toLowerCase()
           : analysisLabels[state]}
       </p>
       <h2>{reportTitle(report)}</h2>

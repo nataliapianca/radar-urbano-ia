@@ -48,7 +48,7 @@ export default function MapPage() {
         description={
           'Veja onde estão os problemas relatados ' +
           studyRegion.inName +
-          '. As cores indicam a prioridade definida na análise.'
+          '. As cores indicam a prioridade sugerida pela análise automática.'
         }
       />
       <div className="map-layout">

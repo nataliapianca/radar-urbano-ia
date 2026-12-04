@@ -18,6 +18,7 @@ from __future__ import annotations
 
 import argparse
 import csv
+import hashlib
 import json
 import os
 import sys
@@ -134,16 +135,36 @@ def criar_verificador_contrato():
 
 def avaliar(casos: list[dict], classificar: Classificador, erro_esperado: type[Exception],
             verificar_contrato=None, pausa: float = 0.0, latencias_fixas: dict | None = None,
-            ao_avaliar: Callable[[int, dict], None] | None = None) -> list[dict]:
+            ao_avaliar: Callable[[int, dict], None] | None = None,
+            registrar_uso: bool = False) -> list[dict]:
     """Classifica cada caso e registra esperado x previsto."""
     resultados = []
     for indice, caso in enumerate(casos, start=1):
         inicio = time.perf_counter()
         resposta, erro = None, None
+        uso_caso = {"prompt_tokens": None, "completion_tokens": None, "total_tokens": None,
+                    "estimativa_tokens_entrada": None}
+        if registrar_uso:
+            try:
+                import UrbanIA
+                UrbanIA.USO_TOKENS_ULTIMA_CHAMADA.update({
+                    "prompt_tokens": None, "completion_tokens": None, "total_tokens": None})
+            except ImportError:
+                pass
         try:
             resposta = classificar(caso["texto"])
         except erro_esperado as excecao:
             erro = str(excecao) or excecao.__class__.__name__
+        if registrar_uso:
+            try:
+                import UrbanIA
+                uso = dict(UrbanIA.USO_TOKENS_ULTIMA_CHAMADA)
+                if uso.get("total_tokens") is not None:
+                    uso_caso.update({k: uso.get(k) for k in ("prompt_tokens", "completion_tokens", "total_tokens")})
+                else:
+                    uso_caso["estimativa_tokens_entrada"] = max(1, len(caso["texto"]) // 4)
+            except (ImportError, AttributeError):
+                pass
         latencia = time.perf_counter() - inicio
         if latencias_fixas is not None:
             latencia = latencias_fixas.get(caso["texto"])
@@ -169,6 +190,7 @@ def avaliar(casos: list[dict], classificar: Classificador, erro_esperado: type[E
             "latencia_s": round(latencia, 3) if latencia is not None else None,
             "erro": erro,
             "resposta_ia": resposta,
+            "uso_tokens": uso_caso,
         }
         resultados.append(resultado)
         if ao_avaliar:
@@ -216,6 +238,7 @@ def gerar_relatorio_md(execucao: dict, metricas: dict, resultados: list[dict]) -
         f"- **Data:** {execucao['data']}",
         f"- **Modo:** {execucao['modo']}" + (f" · **Rótulo:** {execucao['rotulo']}" if execucao.get("rotulo") else ""),
         f"- **Modelo:** {execucao['modelo']}",
+        f"- **Prompt:** v{execucao.get('versao_prompt', '—')} · SHA-256 `{execucao.get('hash_prompt', '—')}`",
         f"- **Dataset:** `{execucao['dataset']}` (versão {execucao['versao_dataset']}, {n} relatos)",
         "",
     ]
@@ -238,6 +261,11 @@ def gerar_relatorio_md(execucao: dict, metricas: dict, resultados: list[dict]) -
         f"| Respostas aceitas pelo backend (contrato) | {_pct(m['conformidade_contrato'])} |",
         f"| Falhas da IA (erro/timeout/formato) | {m['falhas_ia']} ({_pct(m['taxa_falha'])}) |",
         f"| Latência média / p95 | {m['latencia_s']['media']:.2f}s / {m['latencia_s']['p95']:.2f}s |",
+        f"| Chamadas estimadas | {execucao.get('uso_tokens', {}).get('chamadas', 0)} |",
+        f"| Tokens de entrada/saída reportados pelo provedor | "
+        f"{execucao.get('uso_tokens', {}).get('prompt_tokens', '—')} / "
+        f"{execucao.get('uso_tokens', {}).get('completion_tokens', '—')} |",
+        f"| Tokens de entrada estimados (sem telemetria do provedor) | {execucao.get('uso_tokens', {}).get('tokens_estimados_sem_uso_provedor', 0)} |",
         "",
         "## Por dificuldade do caso",
         "",
@@ -305,24 +333,37 @@ def salvar_resultados(execucao: dict, metricas: dict, resultados: list[dict],
                                         encoding="utf-8")
 
     historico = pasta_base / "historico.csv"
+    colunas_historico = ["data", "modo", "rotulo", "modelo", "versao_prompt", "hash_prompt",
+                         "casos", "acuracia_categoria", "acuracia_prioridade", "acuracia_ambos",
+                         "f1_macro_categoria", "f1_macro_prioridade", "revocacao_alta", "criticos",
+                         "conformidade_contrato", "falhas", "latencia_media_s", "chamadas",
+                         "prompt_tokens", "completion_tokens", "tokens_estimados_entrada", "pasta"]
+    if historico.exists():
+        with open(historico, encoding="utf-8-sig", newline="") as arquivo:
+            linhas_anteriores = list(csv.DictReader(arquivo, delimiter=";"))
+        with open(historico, "w", encoding="utf-8-sig", newline="") as arquivo:
+            escritor = csv.DictWriter(arquivo, fieldnames=colunas_historico, delimiter=";", extrasaction="ignore")
+            escritor.writeheader()
+            escritor.writerows(linhas_anteriores)
     novo = not historico.exists()
     with open(historico, "a", encoding="utf-8-sig" if novo else "utf-8", newline="") as arquivo:
-        escritor = csv.writer(arquivo, delimiter=";")
+        escritor = csv.DictWriter(arquivo, fieldnames=colunas_historico, delimiter=";")
         if novo:
-            escritor.writerow(["data", "modo", "rotulo", "modelo", "casos", "acuracia_categoria",
-                               "acuracia_prioridade", "acuracia_ambos", "f1_macro_categoria",
-                               "f1_macro_prioridade", "revocacao_alta", "criticos",
-                               "conformidade_contrato", "falhas", "latencia_media_s", "pasta"])
-        escritor.writerow([
-            execucao["data"], execucao["modo"], execucao.get("rotulo") or "", execucao["modelo"],
-            metricas["total_casos"], f"{metricas['acuracia_categoria']:.4f}",
-            f"{metricas['acuracia_prioridade']:.4f}", f"{metricas['acuracia_ambos']:.4f}",
-            f"{metricas['f1_macro_categoria']:.4f}", f"{metricas['f1_macro_prioridade']:.4f}",
-            f"{metricas['erros_prioridade']['revocacao_alta']:.4f}",
-            metricas["erros_prioridade"]["criticos_alta_como_baixa"],
-            "" if metricas["conformidade_contrato"] is None else f"{metricas['conformidade_contrato']:.4f}",
-            metricas["falhas_ia"], f"{metricas['latencia_s']['media']:.3f}", pasta.name,
-        ])
+            escritor.writeheader()
+        uso = execucao.get("uso_tokens", {})
+        escritor.writerow({"data": execucao["data"], "modo": execucao["modo"],
+            "rotulo": execucao.get("rotulo") or "", "modelo": execucao["modelo"],
+            "versao_prompt": execucao.get("versao_prompt"), "hash_prompt": execucao.get("hash_prompt"),
+            "casos": metricas["total_casos"], "acuracia_categoria": f"{metricas['acuracia_categoria']:.4f}",
+            "acuracia_prioridade": f"{metricas['acuracia_prioridade']:.4f}", "acuracia_ambos": f"{metricas['acuracia_ambos']:.4f}",
+            "f1_macro_categoria": f"{metricas['f1_macro_categoria']:.4f}", "f1_macro_prioridade": f"{metricas['f1_macro_prioridade']:.4f}",
+            "revocacao_alta": f"{metricas['erros_prioridade']['revocacao_alta']:.4f}",
+            "criticos": metricas["erros_prioridade"]["criticos_alta_como_baixa"],
+            "conformidade_contrato": "" if metricas["conformidade_contrato"] is None else f"{metricas['conformidade_contrato']:.4f}",
+            "falhas": metricas["falhas_ia"], "latencia_media_s": f"{metricas['latencia_s']['media']:.3f}",
+            "chamadas": uso.get("chamadas", 0), "prompt_tokens": uso.get("prompt_tokens", ""),
+            "completion_tokens": uso.get("completion_tokens", ""),
+            "tokens_estimados_entrada": uso.get("tokens_estimados_sem_uso_provedor", 0), "pasta": pasta.name})
     return pasta
 
 
@@ -394,11 +435,26 @@ def main(argv=None) -> int:
         "versao_dataset": dataset.get("versao", "—"),
         "casos": len(casos),
     }
+    try:
+        import UrbanIA
+        prompt = UrbanIA.PROMPT_SISTEMA
+        execucao["versao_prompt"] = UrbanIA.VERSAO_PROMPT_CLASSIFICACAO
+        execucao["hash_prompt"] = hashlib.sha256(prompt.encode("utf-8")).hexdigest()
+    except ImportError:
+        execucao["versao_prompt"] = "—"
+        execucao["hash_prompt"] = "—"
 
     print(f"Avaliando {len(casos)} relatos · modo={args.modo} · modelo={modelo}\n")
     verificador = None if args.sem_contrato else criar_verificador_contrato()
     resultados = avaliar(casos, classificar, erro, verificador, args.pausa,
-                         latencias_fixas, _imprimir_progresso(len(casos)))
+                         latencias_fixas, _imprimir_progresso(len(casos)), registrar_uso=args.modo == "groq")
+    uso_por_caso = [r["uso_tokens"] for r in resultados]
+    execucao["uso_tokens"] = {
+        "chamadas": sum(u["total_tokens"] is not None or u["estimativa_tokens_entrada"] is not None for u in uso_por_caso),
+        "prompt_tokens": sum(u["prompt_tokens"] or 0 for u in uso_por_caso) if any(u["prompt_tokens"] is not None for u in uso_por_caso) else None,
+        "completion_tokens": sum(u["completion_tokens"] or 0 for u in uso_por_caso) if any(u["completion_tokens"] is not None for u in uso_por_caso) else None,
+        "tokens_estimados_sem_uso_provedor": sum(u["estimativa_tokens_entrada"] or 0 for u in uso_por_caso),
+    }
     metricas = calcular_metricas(resultados)
     pasta = salvar_resultados(execucao, metricas, resultados, args.saida)
 

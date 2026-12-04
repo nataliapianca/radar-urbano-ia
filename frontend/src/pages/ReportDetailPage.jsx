@@ -4,6 +4,7 @@ import EmptyState from '../components/EmptyState'
 import Icon from '../components/Icon'
 import PageHeader from '../components/PageHeader'
 import PriorityBadge from '../components/PriorityBadge'
+import OfficialContacts from '../components/OfficialContacts'
 import ReportsMap from '../components/ReportsMap'
 import { useDocumentTitle } from '../hooks/useDocumentTitle'
 import { useReports } from '../hooks/useReports'
@@ -140,7 +141,7 @@ export default function ReportDetailPage() {
               <h2 id="analise-title">Resultado da análise</h2>
               <p>
                 {report.analysis
-                  ? 'Classificação registrada para este relato.'
+                  ? 'Sugestão automática de categoria e prioridade; pode conter erros e deve ser conferida pela equipe.'
                   : analysisLabels[analysisState(report)] + '.'}
               </p>
             </div>
@@ -157,6 +158,10 @@ export default function ReportDetailPage() {
                   <PriorityBadge priority={report.analysis.priority} />
                 </div>
               </div>
+              <p className="analysis-disclaimer" role="note">
+                Esta análise é uma sugestão automatizada, não confirma a gravidade
+                nem substitui a avaliação da equipe.
+              </p>
               <div className="analysis-item">
                 <Icon name="shield" size={20} />
                 <div>
@@ -170,6 +175,7 @@ export default function ReportDetailPage() {
                   <h3>Setor responsável sugerido</h3>
                   <p>{report.analysis.suggestedSector}</p>
                   <small>Sugestão, sem encaminhamento a um órgão.</small>
+                  <OfficialContacts report={report} />
                 </div>
               </div>
               {report.analysis.details.length > 0 && (
@@ -191,7 +197,7 @@ export default function ReportDetailPage() {
               <EmptyState
                 icon="info"
                 title="A análise automática não foi concluída"
-                description="Seu relato foi registrado normalmente e continua disponível para a equipe. A classificação aparecerá aqui quando for feita."
+                description="Seu relato foi registrado normalmente e continua disponível para a equipe. A análise automática não foi concluída; nenhuma categoria ou prioridade foi presumida."
               />
             ) : (
               <div className="analysis-pending" role="status">

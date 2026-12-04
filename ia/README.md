@@ -101,6 +101,14 @@ A resposta é garantida em duas camadas:
 | **Média** | Atrapalha ou pode causar dano se não for resolvido logo | Poste apagado, semáforo com defeito |
 | **Baixa** | Incômodo sem risco imediato | Mato alto, pichação, lixo pontual |
 
+O prompt de classificação está na versão **2.0**. Ele pede evidência concreta
+para prioridade Alta, uso do menor nível sustentado quando houver dúvida e
+separação entre problema raiz e risco associado. Cada avaliação registra a
+versão e o hash do prompt. O relato é enviado como dado não confiável e
+instruções nele contidas devem ser ignoradas; isso reduz, mas não elimina,
+prompt injection. A saída é uma sugestão que pode errar e requer avaliação da
+equipe, sobretudo em casos ambíguos.
+
 ## Fluxo da IA
 
 1. **Verificação** (`verificar_relato`): confere se o relato tem localização, tamanho/gravidade e há quanto tempo o problema existe. Se faltar algo, devolve uma pergunta. O chat faz no máximo 3 perguntas.

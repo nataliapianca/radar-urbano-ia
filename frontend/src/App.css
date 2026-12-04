@@ -881,6 +881,46 @@
   color: var(--muted-light);
   font-size: var(--text-small);
 }
+.official-contacts {
+  margin-top: 12px;
+  color: var(--muted);
+  font-size: var(--text-small);
+  line-height: 1.6;
+}
+.official-contacts-featured {
+  border-left: 2px solid var(--brand-soft);
+  padding-left: 12px;
+}
+.official-contacts h4 {
+  margin: 8px 0 5px;
+  color: var(--heading);
+  font-size: var(--text-small);
+}
+.official-contacts ul {
+  display: grid;
+  gap: 5px;
+  margin: 6px 0 12px;
+  padding-left: 18px;
+}
+.official-contacts a {
+  color: var(--brand-soft);
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+.official-contacts details {
+  margin-top: 14px;
+  border-top: 1px solid var(--border);
+  padding-top: 10px;
+}
+.official-contacts summary {
+  color: var(--heading);
+  cursor: pointer;
+  font-weight: 600;
+}
+.official-contacts-note {
+  color: var(--muted-light);
+  font-size: var(--text-small);
+}
 .analysis-note {
   display: flex;
   align-items: flex-start;

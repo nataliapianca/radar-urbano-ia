@@ -108,6 +108,8 @@ Enquanto não há classificação, o relato aparece como **Em análise**. Se ela
 
 Sem a chave do Groq (`GROQ_API_KEY` em `ia/.env`), o relato continua como `Recebido`, sem análise. Nesse caso, dá para classificá-lo manualmente em `PUT /relatos/{relato_id}/classificacao` na documentação da API (http://127.0.0.1:8000/docs).
 
+No detalhe, a sugestão de setor inclui telefones institucionais contextuais e uma lista expansível de canais oficiais do ES em `src/data/officialContacts.js`. Os contatos têm fontes oficiais e data de conferência; eles são informativos e não encaminham a ocorrência. Revise os telefones antes de cada publicação. O IOPES foi extinto e sucedido pelo DER-ES, então o diretório usa os canais atuais do DER-ES.
+
 ## Limitações
 
 - A busca de endereços depende da chave `GEOAPIFY_API_KEY` no backend.
