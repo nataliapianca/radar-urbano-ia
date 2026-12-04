@@ -1,3 +1,6 @@
+import { studyRegion } from '../config/region'
+import { municipalityOf, normalizeSearch } from '../utils/formatters'
+
 // Contatos públicos conferidos em páginas oficiais em 04/12/2026.
 // Manter fontes e escopo junto dos números; revisar quando os órgãos atualizarem os canais.
 const pcDirectory = 'https://pc.es.gov.br/telefones-e-enderecos'
@@ -68,66 +71,86 @@ export const officialContactGroups = [
   },
 ]
 
-const emergency = officialContactGroups[0].contacts
-const findContact = (groupTitle, contactName) =>
-  officialContactGroups.find((group) => group.title === groupTitle)?.contacts.find((contact) => contact.name === contactName)
+const group = (title) =>
+  officialContactGroups.find((item) => item.title.startsWith(title)).contacts
+const contact = (title, name) =>
+  group(title).find((item) => item.name.startsWith(name))
 
-function normalized(value = '') {
-  return value.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase()
-}
+// Cada regra liga termos do relato (sem acento, comparados a partir do início
+// da palavra) aos contatos indicados. Os termos são específicos para evitar
+// falsos acertos, como "menor movimento" indicar a delegacia da criança.
+// Problemas de zeladoria (buraco, esgoto, lixo, semáforo) são da prefeitura
+// e não sugerem delegacias.
+const rules = [
+  {
+    pattern: /\b(incendi|fogo|fumaca|explos|desabamento|desabou|soterrad)/,
+    contacts: [['Emergência', 'Corpo de Bombeiros'], ['Emergência', 'Polícia Militar']],
+  },
+  {
+    pattern: /\b(acidente|atropel|colisao|capotou|ferid)/,
+    contacts: [['Emergência', 'Polícia Militar'], ['Emergência', 'Corpo de Bombeiros']],
+  },
+  {
+    pattern: /\b(br ?-? ?\d{3}|rodovia federal)/,
+    contacts: [['Polícias e rodovias', 'Polícia Rodoviária Federal']],
+  },
+  {
+    pattern: /\b(es ?-? ?\d{3}|rodovia estadual)/,
+    contacts: [['Obras e fiscalização pública', 'DER-ES']],
+  },
+  {
+    pattern: /\b(crime|roub|furt|assalt|agress|ameac|violencia|insegur|trafico|tiroteio|disparo|arrombad|vandaliz|desaparecid)/,
+    contacts: [['Emergência', 'Polícia Militar'], ['Polícias e rodovias', 'Polícia Civil do ES — Disque-Denúncia']],
+    cityGuard: true,
+  },
+  {
+    pattern: /\b(violencia domestica|feminicid|agressao a mulher|mulher agredida)/,
+    contacts: [['Principais delegacias', 'Atendimento à Mulher (DEAM), Vitória']],
+  },
+  {
+    pattern: /\b(abuso infantil|exploracao infantil|trabalho infantil|crianca abandonada|maus-?tratos a crianca)/,
+    contacts: [['Principais delegacias', 'Proteção à Criança e ao Adolescente']],
+  },
+  {
+    pattern: /\b(homicidi|assassinat|corpo encontrado)/,
+    contacts: [['Principais delegacias', 'Homicídios e Proteção à Pessoa']],
+  },
+  {
+    pattern: /\b(golpe (online|virtual|pela internet)|crime (cibernetico|virtual)|fraude (online|virtual))/,
+    contacts: [['Principais delegacias', 'Crimes Cibernéticos']],
+  },
+  {
+    pattern: /\b(crime ambiental|desmatament|queimada|maus-?tratos a animais|descarte ilegal)/,
+    contacts: [['Principais delegacias', 'Proteção ao Meio Ambiente']],
+  },
+]
 
 export function getSuggestedContacts(report) {
-  const text = normalized(`${report.description} ${report.analysis?.suggestedSector || ''}`)
-  const address = normalized(report.location?.address || '')
+  const text = normalizeSearch(
+    report.description + ' ' + (report.analysis?.suggestedSector || ''),
+  )
   const contacts = []
-  const add = (contact) => { if (contact && !contacts.includes(contact)) contacts.push(contact) }
-
-  if (/incend|fogo|fumaca|explos|resgate|desabamento/.test(text)) {
-    add(findContact('Emergência', 'Corpo de Bombeiros'))
-    add(findContact('Emergência', 'Polícia Militar (CIODES)'))
+  const add = (item) => {
+    if (item && !contacts.includes(item)) contacts.push(item)
   }
-  if (/br\s?-?\d|rodovia federal|brasil|estrada federal/.test(text))
-    add(findContact('Polícias e rodovias', 'Polícia Rodoviária Federal'))
-  if (/crime|roubo|furto|agress|ameac|violencia|desaparecid|policia|seguranca/.test(text)) {
-    add(findContact('Emergência', 'Polícia Militar (CIODES)'))
-    add(findContact('Polícias e rodovias', 'Polícia Civil do ES — Disque-Denúncia'))
-  }
-  if (/mulher|feminic|violencia domestica/.test(text))
-    add(findContact('Principais delegacias especializadas da PCES — Grande Vitória', 'Atendimento à Mulher (DEAM), Vitória'))
-  if (/crianca|adolescente|menor/.test(text))
-    add(findContact('Principais delegacias especializadas da PCES — Grande Vitória', 'Proteção à Criança e ao Adolescente (DPCA), Vitória'))
-  if (/homicid|morte|assassin/.test(text))
-    add(findContact('Principais delegacias especializadas da PCES — Grande Vitória', 'Homicídios e Proteção à Pessoa (DHPP), Vitória'))
-  if (/internet|digital|cibernet|golpe online/.test(text))
-    add(findContact('Principais delegacias especializadas da PCES — Grande Vitória', 'Crimes Cibernéticos (DRCC), Vitória'))
-  if (/transito|semaforo|acidente|colis|veiculo/.test(text))
-    add(findContact('Principais delegacias especializadas da PCES — Grande Vitória', 'Delitos de Trânsito (DDT), Vitória'))
-  if (/meio ambiente|poluic|ambient|esgoto|desmat|animal/.test(text))
-    add(findContact('Principais delegacias especializadas da PCES — Grande Vitória', 'Proteção ao Meio Ambiente (DEPMA), Vila Velha'))
-  if (/rodovia|estrada|buraco|asfalto|obra publica/.test(text))
-    add(findContact('Obras e fiscalização pública', 'DER-ES — atendimento geral'))
+  let cityGuard = false
 
-  if (/transito|semaforo|acidente|colis|crime|roubo|furto|ameac|seguranca/.test(text)) {
-    const gcm = officialContactGroups.find((group) => group.title.startsWith('Guarda Municipal'))
-    const city = address.includes('vitoria')
-      ? 'Vitória'
-      : address.includes('serra')
-        ? 'Serra'
-        : address.includes('cariacica')
-          ? 'Cariacica'
-          : address.includes('viana')
-            ? 'Viana'
-            : null
-    if (city) add(gcm.contacts.find((contact) => contact.name.startsWith(city)))
+  for (const rule of rules) {
+    if (!rule.pattern.test(text)) continue
+    rule.contacts.forEach(([title, name]) => add(contact(title, name)))
+    cityGuard ||= Boolean(rule.cityGuard)
   }
 
   if (contacts.length === 0 && report.analysis?.category === 'Segurança') {
-    add(findContact('Emergência', 'Polícia Militar (CIODES)'))
-    add(findContact('Polícias e rodovias', 'Polícia Civil do ES — Disque-Denúncia'))
+    add(contact('Emergência', 'Polícia Militar'))
+    add(contact('Polícias e rodovias', 'Polícia Civil do ES — Disque-Denúncia'))
+    cityGuard = true
+  }
+
+  if (cityGuard) {
+    const city = municipalityOf(report, studyRegion.municipalities)
+    if (city) add(group('Guarda Municipal').find((item) => item.name.startsWith(city)))
   }
 
   return contacts
 }
-
-export { emergency }
-

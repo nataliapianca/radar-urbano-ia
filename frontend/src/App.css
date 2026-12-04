@@ -468,6 +468,26 @@
 .card.feature-card .priority-totals > div {
   border-color: var(--feature-line);
 }
+.card.feature-card .official-contacts {
+  color: var(--feature-muted);
+}
+.card.feature-card .official-contacts h4,
+.card.feature-card .official-contacts summary {
+  color: var(--accent);
+}
+.card.feature-card .official-contacts a {
+  color: #fff;
+  text-decoration-color: #ffffff66;
+}
+.card.feature-card .official-contacts li::marker {
+  color: var(--feature-muted);
+}
+.card.feature-card .official-contacts-featured {
+  border-left-color: var(--accent);
+}
+.card.feature-card .official-contacts details {
+  border-top-color: var(--feature-line);
+}
 .card.feature-card .priority-badge svg,
 .card.feature-card .button svg {
   color: inherit;
