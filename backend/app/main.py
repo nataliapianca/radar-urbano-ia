@@ -1,11 +1,12 @@
 import os
+import hmac
 from contextlib import asynccontextmanager
 from pathlib import Path
 from uuid import UUID
 
 from dotenv import load_dotenv
 
-from fastapi import BackgroundTasks, FastAPI, HTTPException, Request
+from fastapi import BackgroundTasks, FastAPI, Header, HTTPException, Request
 from fastapi.middleware.cors import CORSMiddleware
 from app.classificador import classificar_em_segundo_plano
 from app.schemas.classificacao import ClassificacaoIA
@@ -45,12 +46,14 @@ def criar_app() -> FastAPI:
                   description="API para registro e classificação de problemas urbanos",
                   lifespan=ciclo_de_vida)
     app.state.repositorio = criar_repositorio()
+    app.state.classificacao_api_key = os.getenv("CLASSIFICACAO_API_KEY", "").strip()
     auto_classificar = os.getenv("AUTO_CLASSIFICAR", "true").strip().lower() == "true"
     origens = os.getenv("CORS_ORIGINS", "http://localhost:5173,http://127.0.0.1:5173")
     app.add_middleware(
         CORSMiddleware,
         allow_origins=[o.strip() for o in origens.split(",") if o.strip()],
-        allow_methods=["GET", "POST", "PUT"], allow_headers=["Content-Type"],
+        allow_methods=["GET", "POST", "PUT"],
+        allow_headers=["Content-Type", "X-Classificacao-Key"],
     )
 
     @app.get("/")
@@ -84,7 +87,16 @@ def criar_app() -> FastAPI:
         return relato
 
     @app.put("/relatos/{relato_id}/classificacao", response_model=RelatoResposta)
-    def classificar_relato(relato_id: UUID, dados: ClassificacaoIA, request: Request):
+    def classificar_relato(relato_id: UUID, dados: ClassificacaoIA, request: Request,
+                           chave: str | None = Header(default=None, alias="X-Classificacao-Key")):
+        chave_configurada = request.app.state.classificacao_api_key
+        if not chave_configurada:
+            raise HTTPException(
+                status_code=503,
+                detail="Rota de classificação manual desativada: CLASSIFICACAO_API_KEY não foi configurada.",
+            )
+        if not chave or not hmac.compare_digest(chave, chave_configurada):
+            raise HTTPException(status_code=401, detail="Credencial de classificação ausente ou inválida.")
         relato = request.app.state.repositorio.classificar(relato_id, dados)
         if relato is None:
             raise HTTPException(status_code=404, detail="Relato não encontrado")

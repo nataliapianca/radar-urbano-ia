@@ -121,14 +121,19 @@ def criar_verificador_contrato():
     """
     from fastapi.testclient import TestClient
     from app.main import criar_app
+    from unittest.mock import patch
 
-    cliente = TestClient(criar_app())
+    chave_teste = "eval-chave-local"
+    with patch.dict(os.environ, {"CLASSIFICACAO_API_KEY": chave_teste}):
+        app = criar_app()
+    cliente = TestClient(app)
 
     def verificar(texto: str, classificacao: dict) -> int:
         relato = cliente.post("/relatos", json={"texto": texto, "localizacao": LOCALIZACAO_TESTE})
         relato.raise_for_status()
         return cliente.put(f"/relatos/{relato.json()['id']}/classificacao",
-                           json=classificacao).status_code
+                           json=classificacao,
+                           headers={"X-Classificacao-Key": chave_teste}).status_code
 
     return verificar
 

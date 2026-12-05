@@ -3,19 +3,24 @@
 import argparse
 import json
 import os
+from pathlib import Path
 from urllib.error import HTTPError, URLError
 from urllib.request import Request, urlopen
+
+from dotenv import load_dotenv
+
+load_dotenv(Path(__file__).resolve().parents[1] / "backend" / ".env")
 
 from UrbanIA import ErroIA, classificar_relato
 
 
-def requisitar(api_url: str, caminho: str, metodo: str = "GET", dados=None):
+def requisitar(api_url: str, caminho: str, metodo: str = "GET", dados=None, headers=None):
     corpo = None if dados is None else json.dumps(dados, ensure_ascii=False).encode("utf-8")
     requisicao = Request(
         f"{api_url.rstrip('/')}{caminho}",
         data=corpo,
         method=metodo,
-        headers={"Content-Type": "application/json"},
+        headers={"Content-Type": "application/json", **(headers or {})},
     )
     try:
         with urlopen(requisicao, timeout=15) as resposta:
@@ -47,6 +52,7 @@ def classificar_pendentes(api_url: str, relato_id: str | None = None) -> int:
                 f"/relatos/{relato['id']}/classificacao",
                 metodo="PUT",
                 dados=classificacao,
+                headers={"X-Classificacao-Key": os.getenv("CLASSIFICACAO_API_KEY", "")},
             )
             print(f"Relato {relato['id']} classificado: {atualizado['classificacao']['categoria']} / {atualizado['classificacao']['prioridade']}")
         except (ErroIA, RuntimeError, KeyError) as erro:

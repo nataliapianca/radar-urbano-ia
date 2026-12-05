@@ -2,15 +2,17 @@
 
 ## Execução local
 
-No PowerShell, a partir da pasta `backend`:
+No PowerShell, copie `backend/.env.example` para `backend/.env` e preencha as
+chaves necessárias. Esse arquivo local não é versionado e persiste ao fechar o
+terminal. Em seguida, a partir da pasta `backend`:
 
 ```powershell
 .\venv\Scripts\python.exe -m pip install -r requirements.txt
 .\venv\Scripts\python.exe -m uvicorn app.main:app --reload
 ```
 
-Para habilitar a busca de endereços, defina uma chave Geoapify no mesmo terminal
-antes de iniciar a API:
+Se preferir variável temporária no PowerShell, ela precisa ser definida no
+mesmo terminal que inicia a API e se perde ao fechar esse terminal:
 
 ```powershell
 $env:GEOAPIFY_API_KEY = "SUA_CHAVE"
@@ -71,8 +73,9 @@ de endereço encontradas, e o rodapé do site também as exibe.
 
 ## Integração com a Frente 3
 
-O backend não chama o Groq automaticamente. A Frente 3 deve obter o texto,
-classificá-lo e enviar o resultado para `PUT /relatos/{id}/classificacao`:
+O backend classifica relatos automaticamente em segundo plano. Uma integração
+externa também pode enviar ou substituir o resultado por
+`PUT /relatos/{id}/classificacao`:
 
 ```json
 {
@@ -98,16 +101,24 @@ A rota retorna HTTP 200 com o relato atualizado e muda `Recebido` para
 de atualização dos demais status nesta entrega.
 O contrato está proposto para alinhamento com a Frente 3.
 
+Essa rota exige o cabeçalho `X-Classificacao-Key`, comparado com a variável
+secreta `CLASSIFICACAO_API_KEY` configurada no backend. Sem configuração, a rota
+responde 503; sem chave válida, responde 401. O script
+`ia/integrar_backend.py` lê essa chave de `backend/.env`. Não coloque essa
+credencial no frontend: qualquer segredo enviado ao navegador fica visível às
+pessoas que usam o site. A classificação automática roda dentro do backend e
+não usa essa rota protegida.
+
 ## Erros e frontend
 
 HTTP 422: dados inválidos ou identificador fora do formato UUID.
 HTTP 404: relato não encontrado (`{"detail": "Relato não encontrado"}`).
+HTTP 401: cabeçalho `X-Classificacao-Key` ausente ou inválido.
+HTTP 503: `CLASSIFICACAO_API_KEY` não configurada no backend.
 Uma classificação inválida não altera o relato existente.
 
-CORS permite `http://localhost:5173` e `http://127.0.0.1:5173`.
-Para outra origem, defina `CORS_ORIGINS` com URLs separadas por vírgulas
-antes de iniciar o servidor. Esta rota de classificação não tem autenticação;
-o controle de acesso deve ser definido antes de disponibilizá-la publicamente.
+CORS permite `http://localhost:5173` e `http://127.0.0.1:5173` por padrão.
+Para outra origem, defina `CORS_ORIGINS` com URLs separadas por vírgulas.
 
 ## Testes
 

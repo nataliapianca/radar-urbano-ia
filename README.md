@@ -178,6 +178,9 @@ O módulo `ia/UrbanIA.py` classifica o relato em categoria, prioridade, setor e 
 
 ## ▶️ Como executar
 
+Consulte também [`README_API_KEYS.md`](README_API_KEYS.md) para configurar as
+chaves localmente e no deploy sem publicá-las.
+
 ### Pré-requisitos
 
 - Python 3 e `pip`
@@ -199,12 +202,22 @@ pip install -r requirements.txt
 uvicorn app.main:app --reload
 ```
 
+No Windows/PowerShell, mantenha um terminal na pasta `backend` para a API.
+Não execute `python -m uvicorn app.main:app` dentro de `frontend`: o módulo
+`app` pertence ao backend. O frontend usa outro terminal, na pasta `frontend`,
+com `npm run dev`.
+
 - API: http://127.0.0.1:8000
 - Documentação interativa: http://127.0.0.1:8000/docs
 
 Por padrão, o CORS libera `http://localhost:5173` e `http://127.0.0.1:5173`. Para liberar outras origens, defina a variável `CORS_ORIGINS` com as URLs separadas por vírgula.
 
-Para buscar endereços, defina `GEOAPIFY_API_KEY` no terminal antes de iniciar a API. Mantenha a chave no backend; instruções estão em `backend/CONTRATO_API.md`.
+Para manter as chaves entre sessões, copie `backend/.env.example` para
+`backend/.env` e preencha os valores nesse arquivo. O backend carrega esse
+arquivo ao iniciar. Ele é ignorado pelo Git; nunca publique suas chaves. Se
+preferir usar uma variável temporária no PowerShell, escreva
+`$env:GEOAPIFY_API_KEY = "sua_chave"` no mesmo terminal em que iniciará a API;
+ela dura apenas até fechar aquele terminal.
 
 > Os dados ficam em memória e são perdidos sempre que o servidor reinicia.
 
@@ -218,6 +231,32 @@ npm run dev
 ```
 
 Outros scripts: `npm run build`, `npm run preview` e `npm run lint`.
+
+### Publicar na nuvem (Render + PostgreSQL)
+
+O arquivo [`render.yaml`](render.yaml) descreve a API FastAPI e o frontend
+estático como serviços gratuitos no Render. Para publicar:
+
+1. Envie este repositório para o GitHub e, no Render, escolha **New → Blueprint**
+   e conecte o repositório.
+2. Crie um projeto PostgreSQL no Supabase e copie a URL de conexão do modo
+   **Session pooler** (IPv4), que usa a porta 5432. No SQL Editor do Supabase,
+   execute primeiro [`SCRIPT_BANCO.SQL`](SCRIPT_BANCO.SQL) e depois
+   [`migracoes/001_relato_atribuicao.sql`](migracoes/001_relato_atribuicao.sql).
+3. Na criação do Blueprint, informe `DATABASE_URL`, `GEOAPIFY_API_KEY` e
+   `GROQ_API_KEY` quando o Render solicitar. `CLASSIFICACAO_API_KEY` é gerada
+   pelo próprio Render. Não coloque chaves no frontend nem no GitHub.
+4. Aguarde os dois serviços ficarem disponíveis. O Blueprint configura a URL da
+   API no build do frontend e libera CORS para a origem do frontend.
+5. Abra a URL pública do frontend e envie um relato de teste.
+
+O plano gratuito do Render suspende serviços web após 15 minutos sem tráfego;
+a primeira chamada depois disso pode levar cerca de um minuto. O Supabase Free
+pode pausar projetos após uma semana de pouca atividade. A API precisa de
+PostgreSQL: sem `DATABASE_URL`, seus relatos ficam apenas na memória. A chave
+`CLASSIFICACAO_API_KEY` protege a rota de classificação manual; a classificação
+automática feita pelo backend continua funcionando sem expor essa chave ao
+navegador.
 
 ### Testes
 
@@ -271,8 +310,9 @@ radar-urbano-ia/
 - [x] Integrar o frontend com a API (cadastro e listagem de relatos).
 - [x] Buscar endereços e confirmar uma opção antes do cadastro (requer `GEOAPIFY_API_KEY`).
 - [x] Classificar automaticamente os relatos via IA ao cadastrá-los.
-- [ ] Implementar a persistência em banco de dados (previsto: PostgreSQL + pgvector).
-- [ ] Definir autenticação e controle de acesso à rota de classificação.
+- [x] Implementar persistência em PostgreSQL (o banco precisa ser provisionado na nuvem).
+- [x] Proteger a rota de classificação manual com chave de serviço.
+- [ ] Publicar os serviços e configurar as chaves no Render/Supabase.
 - [ ] Implementar a atualização dos status `Em andamento` e `Resolvido`.
 - [x] Substituir o mapa ilustrativo por um mapa real da região abrangida (Grande Vitória/ES).
 

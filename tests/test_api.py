@@ -59,13 +59,14 @@ def test_classificacao(client, dados):
                      "setor": "Iluminação Pública",
                      "risco_associado": "Baixa visibilidade durante a noite."}
     url = f"/relatos/{relato_id}/classificacao"
-    resposta = client.put(url, json=classificacao)
+    headers = {"X-Classificacao-Key": "chave-de-teste-local"}
+    resposta = client.put(url, json=classificacao, headers=headers)
     assert resposta.status_code == 200
     esperado = {**classificacao, "informacoes_relevantes": []}
     assert resposta.json()["classificacao"] == esperado
     assert resposta.json()["status"] == "Classificado"
     classificacao["prioridade"] = "Urgente"
-    assert client.put(url, json=classificacao).status_code == 422
+    assert client.put(url, json=classificacao, headers=headers).status_code == 422
     assert client.get(f"/relatos/{relato_id}").json()["classificacao"] == esperado
 
 
@@ -74,7 +75,8 @@ def test_inexistente_e_uuid_invalido(client):
     assert client.get("/relatos/id-invalido").status_code == 422
     dados = {"categoria": "Trânsito", "prioridade": "Alta", "setor": "Trânsito",
              "risco_associado": "Risco de acidente"}
-    assert client.put(f"/relatos/{uuid4()}/classificacao", json=dados).status_code == 404
+    assert client.put(f"/relatos/{uuid4()}/classificacao", json=dados,
+                      headers={"X-Classificacao-Key": "chave-de-teste-local"}).status_code == 404
 
 
 def test_instancias_isoladas(client, dados):
