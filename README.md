@@ -8,6 +8,16 @@ O **Radar Urbano IA** é uma plataforma web desenvolvida para o **Projeto Integr
 
 A proposta usa **Inteligência Artificial (IA)** e **Modelos de Linguagem (LLMs)** para transformar relatos escritos em linguagem natural em informações estruturadas: **categoria, prioridade, risco associado e setor responsável**.
 
+## 🌐 Como acessar
+
+- **Aplicação publicada:** [Radar Urbano IA](https://radar-urbano.onrender.com)
+- **Frontend no Render:** [radar-urbano-frontend.onrender.com](https://radar-urbano-frontend.onrender.com/)
+- **Histórico de deployments no GitHub:** [Deployments](https://github.com/nataliapianca/radar-urbano-ia/deployments)
+
+O backend pode entrar em suspensão no plano gratuito do Render quando fica sem
+acessos. Na primeira visita após esse período, aguarde enquanto o serviço volta
+a iniciar.
+
 ---
 
 ## 🎯 Objetivo
